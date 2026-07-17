@@ -1,6 +1,6 @@
 data:
-  train_files: ./easyr1_prompt2_qcompass/train.jsonl        ##############
-  val_files: ./easyr1_prompt2_qcompass/test.jsonl           ###################
+  train_files: ./KONIQ/train.jsonl        ##############
+  val_files: ./KONIQ/test.jsonl           ###################
   prompt_key: problem
   answer_key: answer
   image_key: images
@@ -93,8 +93,8 @@ worker:
 trainer:
   total_epochs: 15
   max_steps: null
-  project_name: koniq_3b_congtouxun_resample_prompt2_qwen3vl8b  ################################
-  experiment_name: qwen2_5_7b_math_grpo
+  project_name: Q-compass  ################################
+  experiment_name: koniq-qwen3-vl-8b
   logger: ["file", "wandb"]
   nnodes: 1
   n_gpus_per_node: 4

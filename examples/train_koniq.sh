@@ -1,6 +1,9 @@
 IFS=',' read -ra GPUS <<< "$CUDA_VISIBLE_DEVICES"
 NUM_GPUS=${#GPUS[@]}
 
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+export Q_COMPASS_ROOT="$(cd -- "${SCRIPT_DIR}/.." && pwd)"
+
 # Keep same-node GPU P2P enabled. Socket fallback needs more than the
 # container's 64 MB /dev/shm for four NCCL ranks.
 export NCCL_P2P_DISABLE=0
@@ -16,13 +19,13 @@ MODEL_PATH="Qwen/Qwen3-VL-8B-Instruct"
 # W&B reads credentials from WANDB_API_KEY or the local login.
 
 python3 -m verl.trainer.main \
-    config=/root/cz/lq/lq_dashuaige/EasyR1_LQ/examples/config_koniq_resample_prompt2_qwen3vl.yaml \
-    data.train_files=/root/cz/lq/lq_dashuaige/EasyR1_LQ/easyr1_prompt2_qcompass/train.jsonl \
-    data.val_files=/root/cz/lq/lq_dashuaige/EasyR1_LQ/easyr1_prompt2_qcompass/test.jsonl \
+    config="${Q_COMPASS_ROOT}/examples/config_koniq_resample_prompt2_qwen3vl.yaml" \
+    data.train_files="${Q_COMPASS_ROOT}/KONIQ/train.jsonl" \
+    data.val_files="${Q_COMPASS_ROOT}/KONIQ/test.jsonl" \
     worker.actor.model.model_path=${MODEL_PATH} \
     worker.actor.model.lora.rank=32 \
     worker.actor.optim.lr=5e-5 \
-    trainer.experiment_name=koniq_8b_qcrd0d02_pcpr_start_8_g0_3_v2_2 \
+    trainer.experiment_name=koniq-qwen3-vl-8b \
     trainer.n_gpus_per_node=4 \
-    trainer.find_last_checkpoint=true \
-    # trainer.load_checkpoint_path=/home/data1/lq/ZhangXJ/EasyR1_LQ/checkpoints/koniq_3b_congtouxun_resample_prompt2_qwen3vl4b/koniq_self_distill/global_step_5
+    trainer.find_last_checkpoint=false \
+    # trainer.load_checkpoint_path="${Q_COMPASS_ROOT}/checkpoints/<project>/<experiment>/global_step_<N>"

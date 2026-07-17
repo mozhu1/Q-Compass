@@ -10,7 +10,11 @@ REWARD_NAME = "qinsight_threshold"
 REWARD_TYPE = "batch"
 
 SCORE_REWARD_THRESHOLD = 0.35
-MEAN_ERROR_TXT = "/home/data1/lq/ZhangXJ/EasyR1_LQ/消融实验/mean_error.txt"
+Q_COMPASS_ROOT = os.environ.get(
+    "Q_COMPASS_ROOT",
+    os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")),
+)
+MEAN_ERROR_TXT = os.path.join(Q_COMPASS_ROOT, "消融实验", "mean_error.txt")
 
 
 def _extract_and_validate_number(text: str):
