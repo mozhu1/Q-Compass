@@ -1,7 +1,5 @@
 # Q-compass
 
-[English](README.md) | [Chinese](README中文.md)
-
 Q-compass is a multimodal reinforcement learning project for image quality assessment (IQA). This
 repository is built on and adapted from [EasyR1](https://github.com/hiyouga/EasyR1), which is itself
 based on [veRL](https://github.com/volcengine/verl). Q-compass retains the EasyR1 training framework,
@@ -27,7 +25,7 @@ trajectory correction, and custom reward implementations for the KonIQ quality a
 ```text
 Q-compass/
 |-- examples/
-|   |-- config_koniq_resample_prompt2_qwen3vl.yaml  # KonIQ training configuration
+|   |-- koniq.yaml                                  # KonIQ training configuration
 |   |-- train_koniq.sh
 |   |-- format_prompt/                              # Prompt templates
 |   `-- reward_function/                            # Custom reward functions
@@ -111,7 +109,7 @@ Each JSONL sample must provide the fields configured in the YAML file:
 The training script resolves the repository root as `Q_COMPASS_ROOT` and reads:
 
 ```text
-${Q_COMPASS_ROOT}/examples/config_koniq_resample_prompt2_qwen3vl.yaml
+${Q_COMPASS_ROOT}/examples/koniq.yaml
 ${Q_COMPASS_ROOT}/KONIQ/train.jsonl
 ${Q_COMPASS_ROOT}/KONIQ/test.jsonl
 ```
@@ -134,13 +132,13 @@ When using Git Bash with the current Windows workspace:
 
 ```bash
 CUDA_VISIBLE_DEVICES=0,1,2,3 \
-  bash /c/Users/lq/Desktop/Q-compass/examples/train_koniq.sh
+  bash /c/Users/your-user/Desktop/Q-compass/examples/train_koniq.sh
 ```
 
 To launch WSL from PowerShell:
 
 ```powershell
-wsl bash -lc 'cd /mnt/c/Users/lq/Desktop/Q-compass && CUDA_VISIBLE_DEVICES=0,1,2,3 bash examples/train_koniq.sh'
+wsl bash -lc 'cd /mnt/c/Users/your-user/Desktop/Q-compass && CUDA_VISIBLE_DEVICES=0,1,2,3 bash examples/train_koniq.sh'
 ```
 
 `CUDA_VISIBLE_DEVICES=0,1,2,3 bash C:\Users\...` mixes Bash syntax with a Windows path and
@@ -149,7 +147,7 @@ normally does not work. Use `/c/Users/...` with Git Bash or `/mnt/c/Users/...` w
 ## Training Configuration
 
 The main configuration is
-[`examples/config_koniq_resample_prompt2_qwen3vl.yaml`](examples/config_koniq_resample_prompt2_qwen3vl.yaml):
+[`examples/koniq.yaml`](examples/koniq.yaml):
 
 | Setting | Current value | Description |
 | --- | --- | --- |

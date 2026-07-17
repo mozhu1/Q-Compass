@@ -19,7 +19,7 @@ MODEL_PATH="Qwen/Qwen3-VL-8B-Instruct"
 # W&B reads credentials from WANDB_API_KEY or the local login.
 
 python3 -m verl.trainer.main \
-    config="${Q_COMPASS_ROOT}/examples/config_koniq_resample_prompt2_qwen3vl.yaml" \
+    config="${Q_COMPASS_ROOT}/examples/koniq.yaml" \
     data.train_files="${Q_COMPASS_ROOT}/KONIQ/train.jsonl" \
     data.val_files="${Q_COMPASS_ROOT}/KONIQ/test.jsonl" \
     worker.actor.model.model_path=${MODEL_PATH} \

@@ -1,5 +1,4 @@
-###### 给 qwen3vl 用，不要求输出 think 标签
-#################### Q-Insight 对齐版：离散阈值奖励 + batch 平均 error 记录
+"""Q-Insight reward with discrete thresholds and batch error logging."""
 import re
 import os
 from typing import Any
@@ -164,7 +163,7 @@ def compute_score(
             "accuracy": a_score - f_score + overlong_penalty
         })
 
-        file_path = "/home/data1/lq/EasyR1_rewards.txt"
+        file_path = os.path.join(Q_COMPASS_ROOT, "EasyR1_rewards.txt")
 
         try:
             os.makedirs(os.path.dirname(file_path), exist_ok=True)

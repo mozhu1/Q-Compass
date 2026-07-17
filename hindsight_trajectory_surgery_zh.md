@@ -59,7 +59,7 @@
 
 ## 3. 技术实现细节
 
-所有的修改与实现都在 [`ray_trainer.py`](file:///d:/西北工业大学/科研/代码/EasyR1_LQ/verl/trainer/ray_trainer.py) 中完成。主要包含以下步骤：
+所有的修改与实现都在 [`ray_trainer.py`](verl/trainer/ray_trainer.py) 中完成。主要包含以下步骤：
 
 ### 3.1 鲁棒的响应解析 (Robust Response Parsing)
 我们不依赖硬编码的正则匹配，而是使用两段式宽松正则匹配，同时兼容了带 `\boxed{}` 和不带 `\boxed{}` 的答案：
@@ -142,7 +142,7 @@ export OPENAI_API_MODEL="qwen3.6-plus"
 - **`trainer.max_grafts_per_step`** (默认: `4`): 每步最多发起的 API 调用次数上限。当符合拦截条件的候选样本数超出此值时，系统会对所有候选样本按**绝对误差降序排序**，并仅对误差最大（预测最糟糕）的前 `max_grafts_per_step` 个样本发起 API 重构。
 
 ### 运行说明
-修改后的训练脚本可以直接通过 `examples/agiqa20k_qwen2_5_vl_3b_grpo_lora_resample_prompt2.sh` 运行，系统会自动输出包含当前配置的重构统计日志：
+修改后的训练脚本可以直接通过 `examples/train_koniq.sh` 运行，系统会自动输出包含当前配置的重构统计日志：
 ```
 [trajectory_surgery] step=1, groups=16, intercepted_groups=3, intercepted_responses=4, skipped_format=0, skipped_label=0 (start_step=0, max_grafts=4)
 ```

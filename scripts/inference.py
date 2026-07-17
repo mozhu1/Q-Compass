@@ -5,6 +5,7 @@ import os
 import re
 import time
 from datetime import datetime
+from pathlib import Path
 from typing import Any, Optional
 
 import torch
@@ -14,12 +15,11 @@ from PIL import Image
 from scipy.stats import kendalltau, pearsonr, spearmanr
 
 DEFAULT_MODEL_NAME = "Qwen/Qwen3-VL-4B-Instruct"
-DEFAULT_INPUT_JSONL_PATH = "/home/data1/lq/IQA_datasets/aigiqa30k/easy_r1_prompt2/val.jsonl"
-DEFAULT_FORMAT_PROMPT_PATH = "/home/data1/lq/EasyR1/examples/format_prompt/koniq.jinja"
-DEFAULT_OUTPUT_CSV_PATH = "./qwen3vl4b_out/output_qwen3vl4b_self_distill.csv"
-DEFAULT_LORA_CKPT_PATH = (
-    "/home/data1/lq/ZhangXJ/EasyR1_LQ/checkpoints/agiqa20k_3b_congtouxun_resample_prompt2_qwen3vl4b/aigiqa30k_self_distill/global_step_195/actor/lora_adapter"
-)
+REPO_ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_INPUT_JSONL_PATH = str(REPO_ROOT / "KONIQ" / "test.jsonl")
+DEFAULT_FORMAT_PROMPT_PATH = str(REPO_ROOT / "examples" / "format_prompt" / "koniq.jinja")
+DEFAULT_OUTPUT_CSV_PATH = str(REPO_ROOT / "outputs" / "koniq_predictions.csv")
+DEFAULT_LORA_CKPT_PATH = ""
 DEFAULT_BATCH_SIZE = 8
 DEFAULT_MAX_NEW_TOKENS = 4096
 DEFAULT_LOG_RESPONSE_CHARS = 400
@@ -27,7 +27,6 @@ DEFAULT_LOG_RESPONSE_CHARS = 400
 ANSWER_PATTERN = re.compile(r"<answer>\s*([+-]?\d+(?:\.\d+)?)\s*</answer>", re.DOTALL)
 NUMBER_PATTERN = re.compile(r"[+-]?\d+(?:\.\d+)?")
 
-# ================= 修改点 1：在表头中追加 full_response 列 =================
 RESULT_COLUMNS = ["image_name", "image_path", "prompt", "label_score", "pred_score", "full_response"]
 
 
@@ -195,11 +194,10 @@ def get_qwen_responses_batch(
     input_len = inputs["input_ids"].shape[1]
     generated_ids = output_ids[:, input_len:]
     
-    # ================= 修改点 2：保留 Special Tokens 以防把 <think> 滤掉 =================
-    # 设为 False 确保拿到完整的 <think>...</think> 结构
+    # Preserve special tokens so complete reasoning tags remain available.
     responses = processor.batch_decode(generated_ids, skip_special_tokens=False)
-    
-    # 过滤掉末尾可能自带的系统级/Chat级控制字符（如 <|im_end|>, <|endoftext|>），保持干净
+
+    # Remove chat control tokens from the decoded response.
     cleaned_responses = []
     for res in responses:
         for stop_token in ["<|im_end|>", "<|endoftext|>", "<|im_start|>", "<|end|>", "<|pad|>"]:
@@ -245,12 +243,11 @@ def get_output_fieldnames(output_csv: str) -> list[str]:
     return RESULT_COLUMNS
 
 
-# ================= 修改点 3：让结果生成映射支持 full_response 字段 =================
 def result_row_for_output(
     example: dict[str, Any],
     format_prompt: Optional[str],
     pred_score: Optional[float],
-    full_response: str,  # 传入完整的模型输出
+    full_response: str,
 ) -> dict[str, Any]:
     image_path = get_image_path(example)
     label_score, _ = extract_score(example.get("answer"))
@@ -262,7 +259,7 @@ def result_row_for_output(
         "prompt": prompt,
         "label_score": label_score,
         "pred_score": pred_score,
-        "full_response": full_response,  # 成功保存包含 think 的完整内容
+        "full_response": full_response,
         "image": image_path,
         "problem": prompt,
         "ground_truth": example.get("answer"),
@@ -403,14 +400,11 @@ def main() -> None:
                 valid_chunk, processor, model, format_prompt, args.max_new_tokens, batch_label
             )
 
-            # ================= 修改点 4：在这里将原始 response 传入落盘函数 =================
             for example, response in zip(valid_chunk, responses):
                 pred_score, pred_src = extract_score(response)
-                
-                # 打印预览，确保日志中可以看到完整的 think 结构
+
                 log(f"Sample Log (Truncated):\n{summarize_text(response, args.log_response_chars)}")
-                
-                # 将 response 作为第 4 个参数传入
+
                 append_result_row(rank_csv_path, result_row_for_output(example, format_prompt, pred_score, response))
             
             log(f"{batch_label} processed {len(valid_chunk)} items in {format_seconds(time.perf_counter() - b_start)}")

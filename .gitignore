@@ -197,3 +197,6 @@ images*
 *.csv
 *.log
 log/
+
+# Local-language documentation
+README中文.md
