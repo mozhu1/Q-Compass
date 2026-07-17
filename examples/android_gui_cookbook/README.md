@@ -97,17 +97,9 @@ bash examples/qwen2_5_vl_3b_android_gui_grpo.sh
 | `trainer.total_epochs` | `3` | 训练轮数 |
 | `trainer.n_gpus_per_node` | `2` | 每节点 GPU 数 |
 
-### 2.4 导出模型
+### 2.4 训练检查点
 
 训练完成后，检查点保存在 `checkpoints/<experiment_name>/global_step_<N>/actor`。
-
-```bash
-# 合并模型（转换为 HuggingFace 格式）
-python3 scripts/model_merger.py \
-  --local_dir /path/to/EasyR1/checkpoints/<experiment_name>/global_step_35/actor
-
-# 导出目录：checkpoints/<experiment_name>/global_step_35/actor/huggingface/
-```
 
 ---
 

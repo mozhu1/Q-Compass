@@ -110,18 +110,7 @@
 
 ---
 
-## 4. 日志解析与分析脚本
-
-我们提供了一个脚本 `scripts/parse_grafting_records.py`，用于在训练期间或训练结束后解析 `api_grafting_records.jsonl`：
-
-### 运行分析脚本
-```bash
-python scripts/parse_grafting_records.py --file api_grafting_records.jsonl --output-md api_grafting_summary.md
-```
-- **输出报告**：运行后会在同级目录下生成 `api_grafting_summary.md`，提供清晰易读的表格和详细的前 10 条原始对比 vs API 修改对比记录。
-- **命令行打印**：命令行会输出修改的总数以及最新修改的几个样本详情。
-
-## 5. 环境变量与预算/配置说明
+## 4. 环境变量与预算/配置说明
 
 ### 环境变量
 启动训练前，您需要在终端中配置以下环境变量来启用 API 场外援助（系统已在 `main.py` 中做了特殊处理，会自动将这些环境变量传递并同步给 Ray 分布式集群的所有工作节点）：

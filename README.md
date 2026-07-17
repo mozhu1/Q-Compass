@@ -29,7 +29,6 @@ Q-compass/
 |   |-- train_koniq.sh
 |   |-- format_prompt/                              # Prompt templates
 |   `-- reward_function/                            # Custom reward functions
-|-- scripts/                                        # Model merging and other tools
 |-- verl/                                           # Training framework
 |-- Dockerfile
 |-- requirements.4090-cu121.txt
@@ -171,19 +170,12 @@ Configure W&B through an environment variable:
 export WANDB_API_KEY="your-api-key"
 ```
 
-## Resume and Export
+## Resume Training
 
 To resume from a specific checkpoint, add the following override to the training command:
 
 ```bash
 trainer.load_checkpoint_path=/path/to/checkpoint
-```
-
-Merge an actor checkpoint into Hugging Face format with:
-
-```bash
-python3 scripts/model_merger.py \
-  --local_dir checkpoints/<project>/<experiment>/global_step_<N>/actor
 ```
 
 ## Troubleshooting
