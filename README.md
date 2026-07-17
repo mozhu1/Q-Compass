@@ -24,57 +24,17 @@ Q-compass/
 
 ## Environment Setup
 
-- Linux or WSL2 on Windows
-- Python 3.9 or later; Python 3.10 is recommended
-- NVIDIA GPUs with a compatible CUDA driver
-- Four GPUs for the current training example
-- Model access and sufficient disk space for Qwen3-VL-8B
+For Docker and base environment setup, follow the
+[official EasyR1 installation guide](https://github.com/hiyouga/EasyR1#requirements).
 
-### Recommended: Official EasyR1 Environment
+Two environment examples are provided for reference:
 
-This project depends on tightly coupled GPU packages such as vLLM, FlashAttention, PyTorch, and CUDA.
-Follow the [official EasyR1 requirements](https://github.com/hiyouga/EasyR1#requirements) before
-installing project-specific dependencies. The official prebuilt EasyR1 image can be used directly:
+| File | Environment |
+| --- | --- |
+| [`requirements.4090-cu121.txt`](requirements.4090-cu121.txt) | NVIDIA RTX 4090 / CUDA 12.1 |
+| [`requirements.h100-cu128.txt`](requirements.h100-cu128.txt) | NVIDIA H100 / CUDA 12.8 |
 
-```bash
-docker pull hiyouga/verl:ngc-th2.8.0-cu12.9-vllm0.11.0
-docker run --gpus all --ipc=host -it \
-  -v "$PWD:/workspace/Q-compass" \
-  -w /workspace/Q-compass \
-  hiyouga/verl:ngc-th2.8.0-cu12.9-vllm0.11.0
-```
-
-Alternatively, build the environment with the Dockerfile in this repository:
-
-```bash
-docker build -t q-compass .
-docker run --gpus all --ipc=host -it \
-  -v "$PWD:/workspace/Q-compass" \
-  -w /workspace/Q-compass \
-  q-compass
-```
-
-Run commands from the Q-compass repository root. To launch from another directory, set:
-
-```bash
-export PYTHONPATH="/path/to/Q-compass:${PYTHONPATH:-}"
-```
-
-### Environment Examples
-
-Two dependency snapshots from actual training machines are included as environment references:
-
-| File | Reference environment | Purpose |
-| --- | --- | --- |
-| [`requirements.4090-cu121.txt`](requirements.4090-cu121.txt) | NVIDIA RTX 4090 / CUDA 12.1 | Python package versions used on the RTX 4090 machine |
-| [`requirements.h100-cu128.txt`](requirements.h100-cu128.txt) | NVIDIA H100 / CUDA 12.8 | H100-specific PyTorch, FlashAttention, and CUDA packages layered on the EasyR1 base requirements |
-
-These files are intended for environment reproduction and version troubleshooting. They do not
-replace the complete EasyR1 installation instructions. In particular,
-`requirements.h100-cu128.txt` includes the EasyR1 base dependencies through
-`-r requirements.txt`. Prepare the EasyR1 base environment first, then select an example that
-matches the GPU, driver, CUDA, Python, and PyTorch versions. Do not reuse GPU-specific wheels across
-incompatible machines.
+Use the example that matches your GPU and CUDA stack after preparing the EasyR1 base environment.
 
 ## Data Preparation
 
