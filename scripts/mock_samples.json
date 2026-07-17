@@ -1,0 +1,14 @@
+[
+  {
+    "images": ["/home/data1/lq/IQA_datasets/aigiqa30k/all/LCM_SD1.5_0617.png"],
+    "problem": "<image>This image was generated from the following text prompt: \"an anthropomorphic natural furry ( fox ) shopping at a futuristic mall, photorealistic, anime, makoto shinkai, james gurney, don bluth, disney, hibbary, dark natasha, goldenwolf, furaffinity\"\nAssume the role of a human expert and judge the perceptual quality of this AI-generated image. Consider its visual quality, generation artifacts, realism, and consistency with the text prompt. In the <think> section, do not merely describe the image content; instead, explain why the observed qualities and flaws support a low, medium, or high quality score. Provide a score from 0.00 to 5.00. The score must be a floating-point number with exactly two decimal places. Your response should follow this format: <think>your quality reasoning process</think><answer>score</answer>.",
+    "answer": "<answer>3.01</answer>",
+    "simulated_model_response": "<think>The image has clear details and good brightness. However, the colors are a bit muted. I will rate it low.</think>\n<answer>1.2000</answer>"
+  },
+  {
+    "images": ["/home/data1/lq/IQA_datasets/aigiqa30k/all/MJ_0073.png"],
+    "problem": "<image>a close-up photograph of Marcel Duchamp seen through broken prismatic glass aberrations</image>",
+    "answer": "<answer>4.43</answer>",
+    "simulated_model_response": "<think>The image shows excellent artistic distortion and prism reflections, but the face structure looks weird.</think>\n<answer>1.50</answer>"
+  }
+]
