@@ -1,24 +1,11 @@
 # Q-compass
 
-Q-compass is a multimodal reinforcement learning project for image quality assessment (IQA). This
-repository is built on and adapted from [EasyR1](https://github.com/hiyouga/EasyR1), which is itself
-based on [veRL](https://github.com/volcengine/verl). Q-compass retains the EasyR1 training framework,
-environment dependencies, and launch workflow while adding Qwen3-VL, GRPO, LoRA, QCRD, PCPR,
-trajectory correction, and custom reward implementations for the KonIQ quality assessment task.
+Q-Compass improves reasoning-based image quality assessment by using quality labels as a training-time self-teacher to steer quality optimization and orient reasoning learning.
 
 > [!IMPORTANT]
 > Set up the runtime by following the [official EasyR1 repository](https://github.com/hiyouga/EasyR1)
 > and its Docker instructions first. Verify that an original EasyR1 example runs successfully before
 > launching the Q-compass training script.
-
-## Features
-
-- Qwen3-VL-8B-Instruct multimodal model training
-- GRPO reinforcement learning with parameter-efficient LoRA fine-tuning
-- KonIQ image quality assessment and custom reward functions
-- QCRD consistency alignment and PCPR resampling
-- FSDP, vLLM, and multi-GPU training
-- W&B and local file logging
 
 ## Repository Layout
 
