@@ -72,9 +72,9 @@ The script reads `KONIQ/test.jsonl` automatically. Provide the base model used f
 CUDA_VISIBLE_DEVICES=0 \
 python infer_iqa.py \
   Qwen/Qwen3-VL-8B-Instruct \
-  checkpoints/Q-Compass/koniq-qwen3-vl-8b/global_step_480/actor/lora_adapter
+  checkpoints/Q-Compass/koniq-qwen3-vl-8b/global_step_xxx/actor/lora_adapter
 ```
 
-Predictions are saved under `outputs/csv/`, with PLCC/SRCC printed for valid labels. Invalid outputs are retried automatically. Use `--input-jsonl /path/to/test.jsonl` for another split. Inference waits for 20 GiB of free GPU memory by default; adjust `INFER_MIN_FREE_GB` for your GPU and workload.
+Replace `xxx` with your checkpoint step. Predictions are saved under `outputs/csv/`, with PLCC/SRCC printed for valid labels. Invalid outputs are retried automatically. Use `--input-jsonl /path/to/test.jsonl` for another split. Inference waits for 20 GiB of free GPU memory by default; adjust `INFER_MIN_FREE_GB` for your GPU and workload.
 
 Q-Compass builds on [EasyR1](https://github.com/hiyouga/EasyR1) and [veRL](https://github.com/volcengine/verl). See [LICENSE](LICENSE).

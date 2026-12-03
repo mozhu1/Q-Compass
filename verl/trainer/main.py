@@ -45,12 +45,12 @@ class Runner:
 
     def run(self, config: PPOConfig):
         import json
-        from transformers import AutoProcessor # 建议 import 放在这里
+        from transformers import AutoProcessor
         
         # print config
         print(json.dumps(config.to_dict(), indent=2))
 
-        # 1. 实例化 tokenizer
+        # Load the tokenizer.
         tokenizer = get_tokenizer(
             config.worker.actor.model.model_path,
             override_chat_template=config.data.override_chat_template,
@@ -58,7 +58,7 @@ class Runner:
             use_fast=True,
         )
 
-        # 2. 尝试加载 Processor
+        # Load the multimodal processor.
         processor = get_processor(
             config.worker.actor.model.model_path,
             override_chat_template=config.data.override_chat_template,
@@ -66,7 +66,7 @@ class Runner:
             use_fast=True,
         )
 
-        # 【核心补丁】如果 get_processor 没认出 Qwen3-VL，我们强制加载
+        # Fall back to AutoProcessor when Qwen3-VL is not detected.
         if processor is None:
             print(f"DEBUG: get_processor returned None. Manually loading for {config.worker.actor.model.model_path}")
             processor = AutoProcessor.from_pretrained(
@@ -75,7 +75,7 @@ class Runner:
             )
             print(f"DEBUG: Manual load success: {type(processor)}")
 
-        # 3. 定义资源池和映射
+        # Define resource pools and worker roles.
         ray_worker_group_cls = RayWorkerGroup
         role_worker_mapping = {
             Role.ActorRolloutRef: ray.remote(FSDPWorker),
@@ -92,16 +92,16 @@ class Runner:
         }
         resource_pool_manager = ResourcePoolManager(resource_pool_spec=resource_pool_spec, mapping=mapping)
 
-        # 4. 实例化奖励管理（注意：reward 不需要 processor，只需要 tokenizer）
+        # Reward workers use the tokenizer without the multimodal processor.
         RemoteRewardManager = ray.remote(AutoRewardManager).options(num_cpus=config.worker.reward.num_cpus)
         reward_fn = RemoteRewardManager.remote(config.worker.reward, tokenizer)
         val_reward_fn = RemoteRewardManager.remote(config.worker.reward, tokenizer) 
 
-        # 5. 创建 Dataloader
+        # Create data loaders.
         print(f"DEBUG: Creating dataloader with processor: {processor is not None}")
         train_dataloader, val_dataloader = create_dataloader(config.data, tokenizer, processor)
 
-        # 6. 启动训练
+        # Initialize workers and start training.
         trainer = RayPPOTrainer(
             config=config,
             tokenizer=tokenizer,

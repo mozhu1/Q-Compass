@@ -55,7 +55,7 @@ ANSWER_BLOCK_PATTERN = re.compile(r"<answer>\s*(.*?)\s*</answer>", re.DOTALL | r
 NUMBER_PATTERN = re.compile(r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)")
 FULL_NUMBER_PATTERN = re.compile(r"^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$")
 KEYWORD_SCORE_PATTERN = re.compile(
-    r"(?:answer|score|rating|prediction|pred|分数|评分)\s*[:：=]?\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+))",
+    r"(?:answer|score|rating|prediction|pred|\u5206\u6570|\u8bc4\u5206)\s*[:\uff1a=]?\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+))",
     re.IGNORECASE,
 )
 IQA_REASONING_PATTERN = re.compile(

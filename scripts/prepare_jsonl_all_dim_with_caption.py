@@ -14,7 +14,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 LABEL_DIR = ROOT / "datasets/RichHF-18K/labels"
-OUT_DIR = ROOT / "datasets/RichHF-18K/jsonl_all_dim_已修正原始caption"
+OUT_DIR = ROOT / "datasets/RichHF-18K/jsonl_all_dim_original_caption"
 
 PROMPT_PREFIX = (
     "<image>Given an original text prompt and an image generated from it, evaluate the image "

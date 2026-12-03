@@ -1,17 +1,16 @@
 #!/usr/bin/env python3
-"""Materialize RichHF-18K images into multi-task IQA JSONL splits (ImageDoctor-style protocol).
+"""Materialize RichHF-18K images into joint four-dimensional IQA JSONL splits.
 
-协议:一次训练多个任务(联合四维评分),维度顺序与 ImageDoctor 论文一致:
-semantic alignment -> aesthetics -> plausibility -> overall。
-本版本不加伪影定位(artifact/misalignment 热图)。
+Dimension order: semantic alignment, aesthetics, plausibility, overall.
+Artifact and misalignment heatmaps are not included.
 """
 from __future__ import annotations
 import argparse, base64, hashlib, json, random
 from pathlib import Path
 import polars as pl
 
-# 维度顺序与 ImageDoctor 论文一致: align -> aesth -> plau -> over
-# 字段映射: semantic alignment <- misalignment_score; plausibility <- artifact_score
+# Dimension order: alignment, aesthetics, plausibility, overall.
+# Label mapping: alignment uses misalignment_score; plausibility uses artifact_score.
 MULTITASK_PROMPT = (
     "<image>Given a caption and an image generated based on this caption, "
     "please analyze the provided image in detail.\n"
@@ -113,7 +112,7 @@ if __name__ == "__main__": main()
 
 # cd /root/cz/lq/Q-Compass-full/scripts
 
-# python prepare_richhf18k多维度.py \
+# python prepare_richhf18k_multidim.py \
 #   --shard-dir /root/cz/lq/Q-Compass-full/datasets/RichHF-18K/_downloads/richhf_18k_with_images \
 #   --output-dir /root/cz/lq/Q-Compass-full/datasets/RichHF-18K/jsonl_all_dim \
 #   --image-dir /root/cz/lq/Q-Compass-full/datasets/RichHF-18K/images \
