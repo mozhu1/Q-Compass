@@ -77,12 +77,12 @@ _ANSWER_REWRITE_LOG_EXAMPLES = 5
 _ANSWER_REWRITE_DEBUG_GROUPS = 6
 _ANSWER_REWRITE_DEBUG_RESPONSES_PER_GROUP = 4
 _ANSWER_REWRITE_DEBUG_TEXT_CHARS = 180
-_ANSWER_REWRITE_SCORE_MIN = 1.0
+_ANSWER_REWRITE_SCORE_MIN = 0.0
 _ANSWER_REWRITE_SCORE_MAX = 5.0
 _ANSWER_REWRITE_LENGTH_RESERVE_TOKENS = 16
 _QWEN_DECIMAL_TOKEN_ID = 13
 _QWEN_DIGIT_TOKEN_ID_BASE = 15
-_SELF_DISTILL_SCORE_PROMPT_ANCHOR = "Provide a score from 1.00 to 5.00. "
+_SELF_DISTILL_SCORE_PROMPT_ANCHOR = "Provide a score from 0.00 to 5.00. "
 _SELF_DISTILL_SCORE_HINT_TEMPLATE = (
     "For training calibration only, use the target quality level {label}/5.00 to calibrate "
     "the severity of the visual flaws. Do not mention the target score, label, ground truth, "
@@ -535,13 +535,13 @@ class RayPPOTrainer:
         gap = target_score - pred_score
         step = min(abs(gap) * 0.5, 0.6)
         if step == 0:
-            return float(np.clip(pred_score, 1.0, 5.0))
+            return float(np.clip(pred_score, _ANSWER_REWRITE_SCORE_MIN, _ANSWER_REWRITE_SCORE_MAX))
 
-        return float(np.clip(pred_score + np.sign(gap) * step, 1.0, 5.0))
+        return float(np.clip(pred_score + np.sign(gap) * step, _ANSWER_REWRITE_SCORE_MIN, _ANSWER_REWRITE_SCORE_MAX))
 
     @staticmethod
     def _move_score_near_target(pred_score: float, target_score: float) -> float:
-        return float(np.clip(target_score + 0.2 * (pred_score - target_score), 1.0, 5.0))
+        return float(np.clip(target_score + 0.2 * (pred_score - target_score), _ANSWER_REWRITE_SCORE_MIN, _ANSWER_REWRITE_SCORE_MAX))
 
     @staticmethod
     def _qwen_score_text_to_token_ids(score_text: str) -> Optional[list[int]]:
@@ -988,7 +988,7 @@ class RayPPOTrainer:
 
     @staticmethod
     def _format_two_decimal_score(score: float) -> str:
-        score_min = float(globals().get("_ANSWER_REWRITE_SCORE_MIN", 1.0))
+        score_min = float(globals().get("_ANSWER_REWRITE_SCORE_MIN", 0.0))
         score_max = float(globals().get("_ANSWER_REWRITE_SCORE_MAX", 5.0))
         return f"{float(np.clip(float(score), score_min, score_max)):.2f}"
 
@@ -1018,7 +1018,7 @@ class RayPPOTrainer:
             return False, f"bad_answer_score={score_text!r}", None
 
         if not (
-            globals().get("_ANSWER_REWRITE_SCORE_MIN", 1.0)
+            globals().get("_ANSWER_REWRITE_SCORE_MIN", 0.0)
             <= score
             <= globals().get("_ANSWER_REWRITE_SCORE_MAX", 5.0)
         ):
@@ -1052,7 +1052,7 @@ class RayPPOTrainer:
 
     @staticmethod
     def _pcpr_clip_score(score: float) -> float:
-        score_min = float(globals().get("_ANSWER_REWRITE_SCORE_MIN", 1.0))
+        score_min = float(globals().get("_ANSWER_REWRITE_SCORE_MIN", 0.0))
         score_max = float(globals().get("_ANSWER_REWRITE_SCORE_MAX", 5.0))
         return float(np.clip(float(score), score_min, score_max))
 
@@ -1889,7 +1889,7 @@ class RayPPOTrainer:
                     all_samples_info[sample_idx] = (response_text, has_eos)
                 continue
 
-            target_score = float(np.clip(target_score, 1.0, 5.0))
+            target_score = float(np.clip(target_score, _ANSWER_REWRITE_SCORE_MIN, _ANSWER_REWRITE_SCORE_MAX))
             group_idx_to_target_score[group_idx] = target_score
             
             # Fetch image info safely
@@ -2000,7 +2000,7 @@ class RayPPOTrainer:
                     continue
 
                 if not (
-                    globals().get("_ANSWER_REWRITE_SCORE_MIN", 1.0)
+                    globals().get("_ANSWER_REWRITE_SCORE_MIN", 0.0)
                     <= pred_score
                     <= globals().get("_ANSWER_REWRITE_SCORE_MAX", 5.0)
                 ):

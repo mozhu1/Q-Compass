@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run Q-Compass IQA inference from one JSONL, one base model and one LoRA.
+"""Run Q-Compass inference on KONIQ/test.jsonl with a base model and LoRA.
 
 Public API: ``infer(input_jsonl, model_path, lora_path)``.
 """
@@ -27,9 +27,13 @@ from scipy.stats import pearsonr, spearmanr
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent
-DEFAULT_FORMAT_PROMPT_PATH = str(PROJECT_ROOT / "examples/format_prompt/koniq.jinja")
+DEFAULT_FORMAT_PROMPT_PATH = str(PROJECT_ROOT / "examples/koniq_prompt.jinja")
+DEFAULT_INPUT_JSONL = PROJECT_ROOT / "KONIQ/test.jsonl"
 
-# Fixed inference policy. Model, LoRA and input JSONL are the only inputs.
+# Set the parent directory of the image filenames listed in KONIQ/*.jsonl.
+KONIQ_PARENT = Path("/path/to/KONIQ")
+
+# Default generation and retry settings.
 NORMAL_MAX_NEW_TOKENS = 768
 RETRY_MAX_NEW_TOKENS = 2048
 DEFAULT_BATCH_SIZE = 2
@@ -111,12 +115,12 @@ def log_cuda_peak_memory() -> None:
         )
 
 
-def parse_args() -> argparse.Namespace:
+def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("input_jsonl", help="Dataset inference JSONL file")
     parser.add_argument("model_path", help="Qwen-VL base model name or local path")
     parser.add_argument("lora_path", help="LoRA adapter directory")
-    return parser.parse_args()
+    parser.add_argument("--input-jsonl", default=str(DEFAULT_INPUT_JSONL), help="Evaluation JSONL (default: KONIQ/test.jsonl)")
+    return parser.parse_args(argv)
 
 
 def dataset_tag(input_jsonl: str) -> str:
@@ -173,8 +177,7 @@ def make_runtime_args(input_jsonl: str, model_path: str, lora_path: str) -> argp
         lora_ckpt_path=str(lora_path),
         format_prompt=DEFAULT_FORMAT_PROMPT_PATH,
         output_csv=output_path(input_jsonl, model_path, lora_path),
-        # Allow long-running local evaluations to tune throughput without changing
-        # the fixed generation policy or the public three-argument CLI.
+        # Tune batch size without changing the generation policy.
         batch_size=max(1, int(os.environ.get("INFER_BATCH_SIZE", str(DEFAULT_BATCH_SIZE)))),
     )
 
@@ -312,6 +315,19 @@ def load_jsonl(path: str) -> list[dict[str, Any]]:
             missing = [key for key in ("problem", "images", "answer") if key not in example]
             if missing:
                 raise KeyError(f"Missing {missing} at {path}:{line_no}")
+            image_root = Path(os.environ.get("KONIQ_PARENT", str(KONIQ_PARENT))).expanduser()
+            images = []
+            for image_path in example["images"]:
+                image_path = Path(image_path).expanduser()
+                if not image_path.is_absolute():
+                    if not image_root.is_dir():
+                        raise FileNotFoundError(
+                            "Set KONIQ_PARENT in infer_iqa.py or the environment "
+                            "to the directory containing the dataset images."
+                        )
+                    image_path = image_root / image_path
+                images.append(str(image_path))
+            example["images"] = images
             examples.append(example)
     return examples
 

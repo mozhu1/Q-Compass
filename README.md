@@ -23,7 +23,7 @@ Q-Compass improves reasoning-based image quality assessment by using quality lab
 
 ## Environment
 
-Use Linux, Python 3.10, NVIDIA GPUs, and the CUDA 12.8 toolkit (including `nvcc`) with a compatible driver. The default training example uses two H100 GPUs. Inference uses Hugging Face Transformers and a trained LoRA adapter.
+Use Linux, Python 3.10, NVIDIA GPUs, and the CUDA 12.8 toolkit (including `nvcc`) with a compatible driver. Training uses four GPUs. Inference uses Hugging Face Transformers and a trained LoRA adapter.
 
 ```bash
 git clone https://github.com/mozhu1/Q-Compass.git
@@ -44,48 +44,37 @@ For an existing EasyR1 environment, install the dependencies above in that envir
 
 ## Data Preparation
 
-Prepare KonIQ training and test JSONL files at `KONIQ/train.jsonl` and `KONIQ/test.jsonl`. Each line contains a question, a quality score from 1 to 5 wrapped in `<answer>` tags, and the image path.
+The KonIQ split files are provided in `KONIQ/train.jsonl` (8,058 images) and `KONIQ/test.jsonl` (2,015 images), with scores on a 0–5 scale. Download the dataset images separately. Image entries in the JSONL files are relative to `KONIQ_PARENT`.
 
-```json
-{"problem":"<image>Assess the perceptual quality of this image and provide a score from 1.00 to 5.00.","answer":"<answer>3.42</answer>","images":["/absolute/path/to/image.jpg"]}
+```bash
+export KONIQ_PARENT=/path/to/koniq/1024x768
 ```
 
-Use the same JSONL format for inference on other datasets. Image paths must exist on the machine running the code.
+For an entry such as `"images": ["image.jpg"]`, the image must be at `$KONIQ_PARENT/image.jpg`. You can also edit `KONIQ_PARENT` directly in `examples/train_koniq_4gpu.sh` and `infer_iqa.py`.
 
 ## Training
 
-Run from the repository root. The base model can be a Hugging Face model ID or a local model directory.
+Run from the repository root. The default model is `Qwen/Qwen3-VL-8B-Instruct`, using GPUs `0,1,2,3`.
 
 ```bash
-CUDA_VISIBLE_DEVICES=0,1 \
-MODEL_PATH=Qwen/Qwen3-VL-4B-Instruct \
-bash examples/train_koniq.sh
+bash examples/train_koniq_4gpu.sh
 ```
 
-For data stored elsewhere, pass its paths through the environment.
+Set `CUDA_VISIBLE_DEVICES` to select four different GPUs, or `MODEL_PATH` to use a local copy of the base model. The training settings are in `examples/koniq_4gpu.yaml`.
 
-```bash
-CUDA_VISIBLE_DEVICES=0,1 \
-TRAIN_JSONL=/path/to/train.jsonl \
-VAL_JSONL=/path/to/test.jsonl \
-MODEL_PATH=/path/to/Qwen3-VL-4B-Instruct \
-bash examples/train_koniq.sh
-```
-
-Checkpoints are written to `checkpoints/Q-Compass/koniq-qwen3-vl-4b/`. With the default LoRA-only saving mode, use the checkpoint's `actor/lora_adapter/` directory for inference.
+Checkpoints are written to `checkpoints/Q-Compass/koniq-qwen3-vl-8b/`. With the default LoRA-only saving mode, use the checkpoint's `actor/lora_adapter/` directory for inference.
 
 ## Inference
 
-Provide an evaluation JSONL, the base model used for training, and a LoRA adapter.
+The script reads `KONIQ/test.jsonl` automatically. Provide the base model used for training and its LoRA adapter.
 
 ```bash
 CUDA_VISIBLE_DEVICES=0 \
 python infer_iqa.py \
-  /path/to/test.jsonl \
-  Qwen/Qwen3-VL-4B-Instruct \
-  checkpoints/Q-Compass/koniq-qwen3-vl-4b/global_step_450/actor/lora_adapter
+  Qwen/Qwen3-VL-8B-Instruct \
+  checkpoints/Q-Compass/koniq-qwen3-vl-8b/global_step_480/actor/lora_adapter
 ```
 
-Predictions are saved under `outputs/csv/`, and PLCC/SRCC are printed when valid labels are available. Invalid outputs are retried automatically. To choose an output directory, set `INFER_OUTPUT_DIR=/path/to/results`. Inference waits for 20 GiB of free GPU memory by default; adjust `INFER_MIN_FREE_GB` for your GPU and workload.
+Predictions are saved under `outputs/csv/`, with PLCC/SRCC printed for valid labels. Invalid outputs are retried automatically. Use `--input-jsonl /path/to/test.jsonl` for another split. Inference waits for 20 GiB of free GPU memory by default; adjust `INFER_MIN_FREE_GB` for your GPU and workload.
 
 Q-Compass builds on [EasyR1](https://github.com/hiyouga/EasyR1) and [veRL](https://github.com/volcengine/verl). See [LICENSE](LICENSE).

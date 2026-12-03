@@ -194,6 +194,7 @@ images/
 images*
 
 *.jsonl
+!KONIQ/*.jsonl
 *.csv
 *.log
 log/

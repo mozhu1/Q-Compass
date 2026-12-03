@@ -9,6 +9,22 @@ from unittest.mock import MagicMock, patch
 import infer_iqa
 
 
+class DatasetSetupTests(unittest.TestCase):
+    def test_cli_defaults_to_koniq_test_and_accepts_another_split(self):
+        args = infer_iqa.parse_args(["base-model", "adapter"])
+        self.assertEqual(Path(args.input_jsonl), infer_iqa.PROJECT_ROOT / "KONIQ/test.jsonl")
+        args = infer_iqa.parse_args(["base-model", "adapter", "--input-jsonl", "other.jsonl"])
+        self.assertEqual(args.input_jsonl, "other.jsonl")
+
+    def test_relative_images_require_a_configured_parent(self):
+        with TemporaryDirectory() as directory:
+            dataset = Path(directory) / "test.jsonl"
+            dataset.write_text(json.dumps({"problem": "<image>Assess quality.", "answer": "3.00", "images": ["image.jpg"]}), encoding="utf-8")
+            with patch.dict(infer_iqa.os.environ, {"KONIQ_PARENT": str(Path(directory) / "missing")}):
+                with self.assertRaisesRegex(FileNotFoundError, "Set KONIQ_PARENT"):
+                    infer_iqa.load_jsonl(str(dataset))
+
+
 class ExtractScoreTests(unittest.TestCase):
     def test_prefers_last_valid_number_in_last_answer_block(self):
         text = "score: 1.2 <answer>estimate 3.40 / 5</answer>"
@@ -166,8 +182,8 @@ class InferenceWorkflowTests(unittest.TestCase):
                 examples.append(
                     {
                         "problem": "<image>Assess image quality.",
-                        "answer": str(label),
-                        "images": [str(image)],
+                        "answer": f"<answer>{label:.2f}</answer>",
+                        "images": [image.name],
                     }
                 )
             dataset = directory / "test.jsonl"
@@ -175,7 +191,7 @@ class InferenceWorkflowTests(unittest.TestCase):
             retry = "The image has clear visual details. <answer>4.10</answer>"
             with (
                 patch.dict("sys.modules", {"transformers": transformers}),
-                patch.dict(infer_iqa.os.environ, {"INFER_OUTPUT_DIR": str(directory), "INFER_BATCH_SIZE": "2"}),
+                patch.dict(infer_iqa.os.environ, {"INFER_OUTPUT_DIR": str(directory), "INFER_BATCH_SIZE": "2", "KONIQ_PARENT": str(directory)}),
                 patch.object(infer_iqa.torch.cuda, "is_available", return_value=False),
                 patch.object(infer_iqa, "load_lora_adapter", return_value=model),
                 patch.object(infer_iqa, "scaled_lora", return_value=nullcontext()),
