@@ -15,7 +15,12 @@
 import json
 
 import ray
+import torch.multiprocessing
 from omegaconf import OmegaConf
+
+# This container has a 64 MB /dev/shm. Keep DataLoader tensors on the
+# filesystem-backed /tmp mount so worker prefetching cannot exhaust it.
+torch.multiprocessing.set_sharing_strategy("file_system")
 
 from ..single_controller.ray import RayWorkerGroup
 from ..utils.tokenizer import get_processor, get_tokenizer
@@ -24,6 +29,14 @@ from ..workers.reward import AutoRewardManager
 from .config import PPOConfig
 from .data_loader import create_dataloader
 from .ray_trainer import RayPPOTrainer, ResourcePoolManager, Role
+
+import os
+
+# Supply conservative defaults while allowing the launcher to enable P2P on
+# same-node GPUs and select the transport for the current machine.
+os.environ.setdefault("NCCL_P2P_DISABLE", "1")
+os.environ.setdefault("NCCL_IB_DISABLE", "1")
+os.environ.setdefault("NCCL_SHM_DISABLE", "1")
 
 # please make sure main_task is not scheduled on head
 @ray.remote(num_cpus=1)
@@ -120,19 +133,16 @@ def main():
     if not ray.is_initialized():
         import os
         env_vars = {
-            "TOKENIZERS_PARALLELISM": "true",
+            "TOKENIZERS_PARALLELISM": os.environ.get("TOKENIZERS_PARALLELISM", "false"),
             "NCCL_DEBUG": "WARN",
             "VLLM_LOGGING_LEVEL": "WARN",
             "TORCH_NCCL_AVOID_RECORD_STREAMS": "1",
-            "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:False",
+            "PYTORCH_CUDA_ALLOC_CONF": os.environ.get(
+                "PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:False"
+            ),
             "CUDA_DEVICE_MAX_CONNECTIONS": "1",
             "VLLM_ALLREDUCE_USE_SYMM_MEM": "0",
         }
-        # Make launcher-level NCCL settings explicit in every Ray worker.
-        for key, value in os.environ.items():
-            if key.startswith(("NCCL_", "TORCH_NCCL_")):
-                env_vars[key] = value
-
         # Propagate API key and OpenAI compatible model settings to Ray workers
         for key in ["DASHSCOPE_API_KEY", "OPENAI_API_KEY", "OPENAI_API_BASE_URL", "OPENAI_API_MODEL"]:
             if key in os.environ:
@@ -141,7 +151,12 @@ def main():
         runtime_env = {
             "env_vars": env_vars
         }
-        ray.init(runtime_env=runtime_env)
+        ray_num_cpus = int(os.environ.get("RAY_NUM_CPUS", "0"))
+        ray.init(
+            runtime_env=runtime_env,
+            include_dashboard=os.environ.get("RAY_INCLUDE_DASHBOARD", "1") != "0",
+            **({"num_cpus": ray_num_cpus} if ray_num_cpus > 0 else {}),
+        )
 
     runner = Runner.remote()
     ray.get(runner.run.remote(ppo_config))

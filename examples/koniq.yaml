@@ -8,67 +8,65 @@ data:
   image_dir: null
   video_fps: 2.0
   max_prompt_length: 2048
-  max_response_length: 2048
-  rollout_batch_size: 128  # equivalent to verl's data.train_batch_size
-  mini_rollout_batch_size: null  # equivalent to verl's data.gen_batch_size
-  val_batch_size: 1024
+  max_response_length: 1024
+  rollout_batch_size: 128
+  mini_rollout_batch_size: null
+  val_batch_size: 256
   format_prompt: ./examples/format_prompt/koniq.jinja
   override_chat_template: null
   shuffle: true
   seed: 1
   min_pixels: 3000
-  max_pixels: 1048576
+  max_pixels: 819200
   filter_overlong_prompts: false
-  dataloader_num_workers: 0  # /dev/shm is limited to 64 MB in this container
-
+  dataloader_num_workers: 0
 algorithm:
   adv_estimator: grpo
   disable_kl: false
   use_kl_loss: true
   kl_penalty: low_var_kl
-  kl_coef: 1.0e-2
-  online_filtering: false  # dapo filter groups
+  kl_coef: 0.01
+  online_filtering: false
   filter_key: overall
   filter_low: 0.01
   filter_high: 0.99
-
 worker:
   actor:
-    global_batch_size: 128  # equivalent to verl's actor.ppo_mini_batch_size
-    micro_batch_size_per_device_for_update: 8  # equivalent to verl's actor.ppo_micro_batch_size_per_gpu
-    micro_batch_size_per_device_for_experience: 16  # equivalent to verl's rollout.log_prob_micro_batch_size_per_gpu
+    global_batch_size: 128
+    micro_batch_size_per_device_for_update: 8
+    micro_batch_size_per_device_for_experience: 16
     max_grad_norm: 1.0
     padding_free: true
     dynamic_batching: true
     ulysses_size: 1
     model:
-      model_path: Qwen/Qwen3-VL-8B-Instruct
+      model_path: Qwen/Qwen3-VL-4B-Instruct
       enable_gradient_checkpointing: true
       trust_remote_code: false
       freeze_vision_tower: false
       lora:
-        rank: 32  # Set to a positive integer to enable LoRA
-        alpha: 64  # LoRA scaling factor
+        rank: 32
+        alpha: 64
         target_modules: q_proj,k_proj,v_proj,o_proj,gate_proj,up_proj,down_proj
-        exclude_modules: .*visual.*  # Exclude modules from applying LoRA; example: '.*visual.*' for excluding the ViT in Qwen2.5-VL, as vLLM does not support ViT LoRA
+        exclude_modules: .*visual.*
     optim:
-      lr: 1.0e-6
-      weight_decay: 1.0e-2
-      strategy: adamw_bf16  # {adamw, adamw_bf16}
+      lr: 5.0e-05
+      weight_decay: 0.01
+      strategy: adamw_bf16
       lr_warmup_ratio: 0.0
     fsdp:
       enable_full_shard: true
       enable_cpu_offload: false
       enable_rank0_init: true
     offload:
-      offload_params: true  # true: more CPU memory; false: more GPU memory
-      offload_optimizer: true  # true: more CPU memory; false: more GPU memory
-
+      offload_params: true
+      offload_optimizer: true
   rollout:
     n: 8
     temperature: 1.0
     top_p: 1.0
-    limit_images: 10
+    limit_images: 1
+    limit_videos: 0
     gpu_memory_utilization: 0.59
     enforce_eager: false
     enable_chunked_prefill: false
@@ -78,37 +76,36 @@ worker:
       temperature: 0.6
       top_p: 0.95
       n: 1
-
   ref:
     fsdp:
       enable_full_shard: true
-      enable_cpu_offload: true  # true: more CPU memory; false: more GPU memory
+      enable_cpu_offload: true
       enable_rank0_init: true
     offload:
       offload_params: true
-
   reward:
-    reward_function: ./examples/reward_function/koniq.py:compute_score
-
+    reward_function: ./examples/reward_function/reason_koniq.py:compute_score
 trainer:
   total_epochs: 15
   max_steps: null
-  project_name: Q-compass
-  experiment_name: koniq-qwen3-vl-8b
-  logger: ["file", "wandb"]
+  project_name: Q-Compass
+  experiment_name: koniq-qwen3-vl-4b
+  logger:
+  - file
   nnodes: 1
-  n_gpus_per_node: 4
-  max_try_make_batch: 20  # -1 means no limit
-  val_freq: -1  # -1 to disable
+  n_gpus_per_node: 2
+  max_try_make_batch: 20
+  val_freq: -1
   val_before_train: false
   val_only: false
   val_generations_to_log: 5
-  save_freq: 30  # -1 to disable
-  save_limit: 15  # -1 to disable
+  save_freq: 25
+  save_limit: 60
   save_model_only: false
-  save_checkpoint_path: null
+  save_lora_only: true
+  save_checkpoint_path: ./checkpoints/Q-Compass/koniq-qwen3-vl-4b
   load_checkpoint_path: null
-  find_last_checkpoint: true
+  find_last_checkpoint: false
   consistency_align_enabled: true
   consistency_align_coef: 0.02
   consistency_token_selection: think_only
@@ -119,7 +116,9 @@ trainer:
   pcpr_bad_group_error_threshold: 0.7
   pcpr_anchor_std: 0.7
   pcpr_anchor_truncation_sigma: 1.0
-  pcpr_near_group_mae_threshold: 0.15
+  pcpr_near_group_mae_threshold: 0.1
+  pcpr_low_range_group_score_range_threshold: 0.1
+  pcpr_trajectory_resample_fraction: 0.25
   pcpr_score_rewrite_std: 0.15
   pcpr_score_rewrite_truncation_sigma: 1.0
   pcpr_score_rewrite_order_attempts: 64
@@ -133,4 +132,4 @@ trainer:
   pcpr_min_policy_avg_logprob: null
   pcpr_log_examples: 5
   pcpr_log_records_to_wandb: false
-  pcpr_local_log_dir: ./pcpr_log_koniq
+  pcpr_local_log_dir: ./checkpoints/Q-Compass/koniq-qwen3-vl-4b/pcpr_log

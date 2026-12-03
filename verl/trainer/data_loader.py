@@ -100,7 +100,6 @@ def create_dataloader(config: DataConfig, tokenizer: PreTrainedTokenizer, proces
 
     assert len(train_dataloader) >= 1
     assert len(val_dataloader) >= 1
-    print(f"DataLoader workers: {config.dataloader_num_workers}")
     print(f"Size of train dataloader: {len(train_dataloader)}")
     print(f"Size of val dataloader: {len(val_dataloader)}")
     return train_dataloader, val_dataloader

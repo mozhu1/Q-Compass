@@ -55,12 +55,10 @@ class DataConfig:
     max_pixels: Optional[int] = 4194304
     filter_overlong_prompts: bool = True
     filter_overlong_prompts_workers: int = 16
-    dataloader_num_workers: int = 8
+    dataloader_num_workers: int = 0
+    """number of subprocesses used by each dataloader"""
 
     def post_init(self):
-        if self.dataloader_num_workers < 0:
-            raise ValueError("dataloader_num_workers must be non-negative")
-
         self.image_dir = get_abs_path(self.image_dir, prompt="Image directory")
         self.format_prompt = get_abs_path(self.format_prompt, prompt="Format prompt file")
         self.override_chat_template = get_abs_path(self.override_chat_template, prompt="Chat template file")
@@ -134,6 +132,8 @@ class TrainerConfig:
     """max number of checkpoints to save, -1 means no limit"""
     save_model_only: bool = False
     """save model only, no optimizer state dict"""
+    save_lora_only: bool = False
+    """for PEFT training, save only the LoRA adapter (not resumable optimizer/RNG state)"""
     save_checkpoint_path: Optional[str] = None
     """save checkpoint path, if not specified, use `checkpoints/project_name/experiment_name`"""
     load_checkpoint_path: Optional[str] = None
@@ -164,6 +164,10 @@ class TrainerConfig:
     """Reject PCPR anchor samples farther than this many stddevs from the label"""
     pcpr_near_group_mae_threshold: float = 0.3
     """Trigger direct score repair when group mean absolute score error is below this value"""
+    pcpr_low_range_group_score_range_threshold: float = 0.0
+    """Trigger trajectory resampling below this group score range when every prediction remains outside the near-label threshold; 0 disables it"""
+    pcpr_trajectory_resample_fraction: float = 0.25
+    """Fraction of each bad or low-range group to trajectory-resample"""
     pcpr_score_rewrite_std: float = 0.3
     """Stddev for sampling near-label scores during direct PCPR score repair"""
     pcpr_score_rewrite_truncation_sigma: float = 1.0
@@ -173,7 +177,7 @@ class TrainerConfig:
     pcpr_modify_fraction: float = 0.5
     """Fraction of each triggered GRPO group to modify; 0.5 means n/2 samples"""
     pcpr_max_resample_groups_per_step: int = 4
-    """Maximum bad groups to trajectory-resample per step; -1 disables this cap"""
+    """Maximum groups to trajectory-resample per step across bad and low-range triggers; -1 disables this cap"""
     pcpr_candidates_per_sample: int = 1
     """Number of score-conditioned candidate trajectories to generate per selected sample"""
     pcpr_max_resample_attempts: int = 1

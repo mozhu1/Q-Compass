@@ -80,8 +80,7 @@ class FSDPWorker(Worker):
         self._cache = {}
 
         if not dist.is_initialized():
-            device = torch.device("cuda", torch.cuda.current_device())
-            dist.init_process_group(backend="nccl", device_id=device)
+            dist.init_process_group(backend="nccl")
 
         # improve numerical stability
         torch.backends.cuda.matmul.allow_tf32 = False
@@ -484,12 +483,17 @@ class FSDPWorker(Worker):
             )
 
     @register(dispatch_mode=Dispatch.ONE_TO_ALL)
-    def save_checkpoint(self, path: str, save_model_only: bool = False):
+    def save_checkpoint(
+        self,
+        path: str,
+        save_model_only: bool = False,
+        save_lora_only: bool = False,
+    ):
         assert self._has_actor or self._has_critic
         if self._use_param_offload:
             load_fsdp_model(self.fsdp_module)
 
-        self.checkpoint_manager.save_checkpoint(path, save_model_only)
+        self.checkpoint_manager.save_checkpoint(path, save_model_only, save_lora_only)
         dist.barrier()
         if self._use_param_offload:
             offload_fsdp_model(self.fsdp_module)

@@ -72,7 +72,9 @@ class DataParallelPPOActor(BasePPOActor):
         if self.valid_vocab_size is None or logits.size(-1) <= self.valid_vocab_size:
             return logits
 
-        return logits[..., : self.valid_vocab_size]
+        logits = logits.clone()
+        logits[..., self.valid_vocab_size :] = -1e9
+        return logits
 
     def _forward_micro_batch(self, micro_batch: dict[str, torch.Tensor], temperature: float) -> torch.Tensor:
         """

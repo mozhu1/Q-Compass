@@ -1,4 +1,5 @@
-"""Q-Insight reward with discrete thresholds and batch error logging."""
+###### 给 qwen3vl 用，不要求输出 think 标签
+#################### Q-Insight 对齐版：离散阈值奖励 + batch 平均 error 记录
 import re
 import os
 from typing import Any
@@ -9,11 +10,7 @@ REWARD_NAME = "qinsight_threshold"
 REWARD_TYPE = "batch"
 
 SCORE_REWARD_THRESHOLD = 0.35
-Q_COMPASS_ROOT = os.environ.get(
-    "Q_COMPASS_ROOT",
-    os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")),
-)
-MEAN_ERROR_TXT = os.path.join(Q_COMPASS_ROOT, "消融实验", "mean_error.txt")
+MEAN_ERROR_TXT = "/home/data1/lq/ZhangXJ/EasyR1_LQ/消融实验/mean_error.txt"
 
 
 def _extract_and_validate_number(text: str):
@@ -163,7 +160,7 @@ def compute_score(
             "accuracy": a_score - f_score + overlong_penalty
         })
 
-        file_path = os.path.join(Q_COMPASS_ROOT, "EasyR1_rewards.txt")
+        file_path = "/home/data1/lq/EasyR1_rewards.txt"
 
         try:
             os.makedirs(os.path.dirname(file_path), exist_ok=True)

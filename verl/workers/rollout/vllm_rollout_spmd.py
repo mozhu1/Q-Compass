@@ -154,8 +154,13 @@ class vLLMRollout(BaseRollout):
         engine_kwargs = {}
         if processor is not None:  # only VLMs have processor
             # engine_kwargs["disable_mm_preprocessor_cache"] = True
+            mm_limits = {}
             if config.limit_images:
-                engine_kwargs["limit_mm_per_prompt"] = {"image": config.limit_images}
+                mm_limits["image"] = config.limit_images
+            if config.limit_videos is not None:
+                mm_limits["video"] = config.limit_videos
+            if mm_limits:
+                engine_kwargs["limit_mm_per_prompt"] = mm_limits
 
         VLLMHijack.hijack()
 

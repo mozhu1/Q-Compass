@@ -77,12 +77,12 @@ _ANSWER_REWRITE_LOG_EXAMPLES = 5
 _ANSWER_REWRITE_DEBUG_GROUPS = 6
 _ANSWER_REWRITE_DEBUG_RESPONSES_PER_GROUP = 4
 _ANSWER_REWRITE_DEBUG_TEXT_CHARS = 180
-_ANSWER_REWRITE_SCORE_MIN = 0.0
+_ANSWER_REWRITE_SCORE_MIN = 1.0
 _ANSWER_REWRITE_SCORE_MAX = 5.0
 _ANSWER_REWRITE_LENGTH_RESERVE_TOKENS = 16
 _QWEN_DECIMAL_TOKEN_ID = 13
 _QWEN_DIGIT_TOKEN_ID_BASE = 15
-_SELF_DISTILL_SCORE_PROMPT_ANCHOR = "Provide a score from 0.00 to 5.00. "
+_SELF_DISTILL_SCORE_PROMPT_ANCHOR = "Provide a score from 1.00 to 5.00. "
 _SELF_DISTILL_SCORE_HINT_TEMPLATE = (
     "For training calibration only, use the target quality level {label}/5.00 to calibrate "
     "the severity of the visual flaws. Do not mention the target score, label, ground truth, "
@@ -361,11 +361,19 @@ class RayPPOTrainer:
         )
         folder_path = os.path.join(self.config.trainer.save_checkpoint_path, f"global_step_{self.global_step}")
         actor_path = os.path.join(folder_path, "actor")
-        self.actor_rollout_ref_wg.save_checkpoint(actor_path, save_model_only=self.config.trainer.save_model_only)
+        self.actor_rollout_ref_wg.save_checkpoint(
+            actor_path,
+            save_model_only=self.config.trainer.save_model_only,
+            save_lora_only=self.config.trainer.save_lora_only,
+        )
 
         if self.use_critic:
             critic_path = os.path.join(folder_path, "critic")
-            self.critic_wg.save_checkpoint(critic_path, save_model_only=self.config.trainer.save_model_only)
+            self.critic_wg.save_checkpoint(
+                critic_path,
+                save_model_only=self.config.trainer.save_model_only,
+                save_lora_only=False,
+            )
 
         dataloader_path = os.path.join(folder_path, "dataloader.pt")
         dataloader_state_dict = self.train_dataloader.state_dict()
@@ -527,13 +535,13 @@ class RayPPOTrainer:
         gap = target_score - pred_score
         step = min(abs(gap) * 0.5, 0.6)
         if step == 0:
-            return float(np.clip(pred_score, 0.0, 5.0))
+            return float(np.clip(pred_score, 1.0, 5.0))
 
-        return float(np.clip(pred_score + np.sign(gap) * step, 0.0, 5.0))
+        return float(np.clip(pred_score + np.sign(gap) * step, 1.0, 5.0))
 
     @staticmethod
     def _move_score_near_target(pred_score: float, target_score: float) -> float:
-        return float(np.clip(target_score + 0.2 * (pred_score - target_score), 0.0, 5.0))
+        return float(np.clip(target_score + 0.2 * (pred_score - target_score), 1.0, 5.0))
 
     @staticmethod
     def _qwen_score_text_to_token_ids(score_text: str) -> Optional[list[int]]:
@@ -980,7 +988,7 @@ class RayPPOTrainer:
 
     @staticmethod
     def _format_two_decimal_score(score: float) -> str:
-        score_min = float(globals().get("_ANSWER_REWRITE_SCORE_MIN", 0.0))
+        score_min = float(globals().get("_ANSWER_REWRITE_SCORE_MIN", 1.0))
         score_max = float(globals().get("_ANSWER_REWRITE_SCORE_MAX", 5.0))
         return f"{float(np.clip(float(score), score_min, score_max)):.2f}"
 
@@ -1010,7 +1018,7 @@ class RayPPOTrainer:
             return False, f"bad_answer_score={score_text!r}", None
 
         if not (
-            globals().get("_ANSWER_REWRITE_SCORE_MIN", 0.0)
+            globals().get("_ANSWER_REWRITE_SCORE_MIN", 1.0)
             <= score
             <= globals().get("_ANSWER_REWRITE_SCORE_MAX", 5.0)
         ):
@@ -1031,8 +1039,11 @@ class RayPPOTrainer:
     def _pcpr_is_enabled(self) -> bool:
         return bool(getattr(self.config.trainer, "pcpr_enabled", False))
 
-    def _pcpr_modify_count(self, group_size: int, parsed_count: int) -> int:
-        fraction = float(getattr(self.config.trainer, "pcpr_modify_fraction", 0.5))
+    def _pcpr_modify_count(
+        self, group_size: int, parsed_count: int, fraction: Optional[float] = None
+    ) -> int:
+        if fraction is None:
+            fraction = float(getattr(self.config.trainer, "pcpr_modify_fraction", 0.5))
         fraction = float(np.clip(fraction, 0.0, 1.0))
         requested = int(group_size * fraction)
         if requested <= 0 and fraction > 0:
@@ -1041,7 +1052,7 @@ class RayPPOTrainer:
 
     @staticmethod
     def _pcpr_clip_score(score: float) -> float:
-        score_min = float(globals().get("_ANSWER_REWRITE_SCORE_MIN", 0.0))
+        score_min = float(globals().get("_ANSWER_REWRITE_SCORE_MIN", 1.0))
         score_max = float(globals().get("_ANSWER_REWRITE_SCORE_MAX", 5.0))
         return float(np.clip(float(score), score_min, score_max))
 
@@ -1205,6 +1216,7 @@ class RayPPOTrainer:
             "========================= PCPR RECORD =========================\n"
             f"Global Step: {entry.get('global_step')}\n"
             f"Mode: {entry.get('mode')}\n"
+            f"Trajectory Resample Reason: {entry.get('resample_reason', '')}\n"
             f"Group Index: {entry.get('group_idx')} | Group Response No.: {entry.get('group_offset')} / {n} | "
             f"Sample Index: {entry.get('sample_idx')}\n"
             f"Image Info: {entry.get('image_info', '')}\n"
@@ -1786,11 +1798,18 @@ class RayPPOTrainer:
             "skipped_label_groups": 0,
             "pcpr_enabled": 0,
             "pcpr_candidate_bad_groups": 0,
+            "pcpr_candidate_low_range_groups": 0,
             "pcpr_candidate_near_groups": 0,
             "pcpr_bad_groups_selected": 0,
             "pcpr_bad_groups_capped": 0,
+            "pcpr_low_range_groups_selected": 0,
+            "pcpr_low_range_groups_capped": 0,
             "pcpr_trajectory_samples_selected": 0,
+            "pcpr_bad_trajectory_samples_selected": 0,
+            "pcpr_low_range_trajectory_samples_selected": 0,
             "pcpr_trajectory_resampled": 0,
+            "pcpr_bad_trajectory_resampled": 0,
+            "pcpr_low_range_trajectory_resampled": 0,
             "pcpr_near_score_rewrite_groups": 0,
             "pcpr_near_score_rewrite_responses": 0,
             "pcpr_modified_responses": 0,
@@ -1823,6 +1842,12 @@ class RayPPOTrainer:
         )
         pcpr_near_group_mae_threshold = float(
             getattr(self.config.trainer, "pcpr_near_group_mae_threshold", 0.3)
+        )
+        pcpr_low_range_group_score_range_threshold = float(
+            getattr(self.config.trainer, "pcpr_low_range_group_score_range_threshold", 0.0)
+        )
+        pcpr_trajectory_resample_fraction = float(
+            getattr(self.config.trainer, "pcpr_trajectory_resample_fraction", 0.25)
         )
         pcpr_max_resample_groups_per_step = int(
             getattr(self.config.trainer, "pcpr_max_resample_groups_per_step", 4)
@@ -1864,7 +1889,7 @@ class RayPPOTrainer:
                     all_samples_info[sample_idx] = (response_text, has_eos)
                 continue
 
-            target_score = float(np.clip(target_score, 0.0, 5.0))
+            target_score = float(np.clip(target_score, 1.0, 5.0))
             group_idx_to_target_score[group_idx] = target_score
             
             # Fetch image info safely
@@ -1975,7 +2000,7 @@ class RayPPOTrainer:
                     continue
 
                 if not (
-                    globals().get("_ANSWER_REWRITE_SCORE_MIN", 0.0)
+                    globals().get("_ANSWER_REWRITE_SCORE_MIN", 1.0)
                     <= pred_score
                     <= globals().get("_ANSWER_REWRITE_SCORE_MAX", 5.0)
                 ):
@@ -2050,27 +2075,58 @@ class RayPPOTrainer:
              
             if pcpr_runtime_enabled and len(group_parsed_items) > 0:
                 modify_count = self._pcpr_modify_count(n, len(group_parsed_items))
+                trajectory_modify_count = self._pcpr_modify_count(
+                    n, len(group_parsed_items), fraction=pcpr_trajectory_resample_fraction
+                )
                 all_far_by_pcpr = all(
                     error > pcpr_bad_group_error_threshold for error in errors
                 )
                 near_group_by_pcpr = group_mae < pcpr_near_group_mae_threshold
+                score_range = max(item[2] for item in group_parsed_items) - min(
+                    item[2] for item in group_parsed_items
+                )
+                closest_error = min(errors)
+                low_range_group_by_pcpr = (
+                    pcpr_low_range_group_score_range_threshold > 0.0
+                    and score_range < pcpr_low_range_group_score_range_threshold
+                    and closest_error > pcpr_near_group_mae_threshold
+                )
 
-                if all_far_by_pcpr and modify_count > 0:
-                    stats["pcpr_candidate_bad_groups"] += 1
+                trajectory_resample_reason = None
+                if all_far_by_pcpr and trajectory_modify_count > 0:
+                    trajectory_resample_reason = "bad_group"
+                elif low_range_group_by_pcpr and trajectory_modify_count > 0:
+                    trajectory_resample_reason = "low_range_group"
+
+                if trajectory_resample_reason is not None and trajectory_modify_count > 0:
+                    if trajectory_resample_reason == "bad_group":
+                        stats["pcpr_candidate_bad_groups"] += 1
+                    else:
+                        stats["pcpr_candidate_low_range_groups"] += 1
                     if (
                         pcpr_max_resample_groups_per_step >= 0
                         and pcpr_resample_groups_selected >= pcpr_max_resample_groups_per_step
                     ):
-                        stats["pcpr_bad_groups_capped"] += 1
+                        if trajectory_resample_reason == "bad_group":
+                            stats["pcpr_bad_groups_capped"] += 1
+                        else:
+                            stats["pcpr_low_range_groups_capped"] += 1
                     else:
                         pcpr_resample_groups_selected += 1
-                        stats["pcpr_bad_groups_selected"] += 1
+                        if trajectory_resample_reason == "bad_group":
+                            stats["pcpr_bad_groups_selected"] += 1
+                        else:
+                            stats["pcpr_low_range_groups_selected"] += 1
                         selected_items = sorted(
                             [(item, abs(item[2] - target_score)) for item in group_parsed_items],
                             key=lambda x: x[1],
-                            reverse=True,
-                        )[:modify_count]
+                            reverse=trajectory_resample_reason == "bad_group",
+                        )[:trajectory_modify_count]
                         stats["pcpr_trajectory_samples_selected"] += len(selected_items)
+                        if trajectory_resample_reason == "bad_group":
+                            stats["pcpr_bad_trajectory_samples_selected"] += len(selected_items)
+                        else:
+                            stats["pcpr_low_range_trajectory_samples_selected"] += len(selected_items)
                         for group_modify_rank, (item, error) in enumerate(selected_items, start=1):
                             sample_idx, answer_prefix, pred_score, has_eos, response_text, has_think, score_span = item
                             pcpr_resample_items.append(
@@ -2086,6 +2142,7 @@ class RayPPOTrainer:
                                     "has_eos": has_eos,
                                     "original_response_text": response_text,
                                     "error": error,
+                                    "resample_reason": trajectory_resample_reason,
                                     "image": group_image,
                                     "has_think": has_think,
                                 }
@@ -2251,6 +2308,10 @@ class RayPPOTrainer:
                 pcpr_modified_sample_indices.add(sample_idx)
                 pcpr_trajectory_resampled_sample_indices.add(sample_idx)
                 stats["pcpr_trajectory_resampled"] += 1
+                if item.get("resample_reason") == "bad_group":
+                    stats["pcpr_bad_trajectory_resampled"] += 1
+                elif item.get("resample_reason") == "low_range_group":
+                    stats["pcpr_low_range_trajectory_resampled"] += 1
                 stats["pcpr_modified_responses"] += 1
 
                 g_idx = int(item["group_idx"])
@@ -2284,6 +2345,7 @@ class RayPPOTrainer:
                     "sample_idx": sample_idx,
                     "group_offset": int(item.get("group_offset", sample_idx - g_idx * n + 1)),
                     "group_modify_rank": int(item.get("group_modify_rank", -1)),
+                    "resample_reason": item.get("resample_reason", ""),
                     "image_info": group_idx_to_image_info[g_idx],
                     "image_name": image_name,
                     "ground_truth_score": float(item["label_score"]),
@@ -2389,6 +2451,35 @@ class RayPPOTrainer:
                 pcpr_metric_key = f"rollout/pcpr/{key}"
                 metrics[pcpr_metric_key] = metrics.get(pcpr_metric_key, 0) + value
 
+        parsed_groups_metric_key = "rollout/pcpr/parsed_groups"
+        metrics[parsed_groups_metric_key] = metrics.get(parsed_groups_metric_key, 0) + stats["parsed_groups"]
+        parsed_groups = max(1, int(metrics[parsed_groups_metric_key]))
+        metrics["rollout/pcpr/bad_group_trajectory_resample_frequency"] = (
+            float(metrics["rollout/pcpr/pcpr_bad_groups_selected"]) / parsed_groups
+        )
+        metrics["rollout/pcpr/low_range_group_trajectory_resample_frequency"] = (
+            float(metrics["rollout/pcpr/pcpr_low_range_groups_selected"]) / parsed_groups
+        )
+        # Clear W&B aliases for the two mutually exclusive trajectory-resample causes.
+        # Keep the existing aggregate and pcpr_* keys for dashboard compatibility.
+        metrics["rollout/pcpr/trajectory_resampled_bad_group"] = stats[
+            "pcpr_bad_trajectory_resampled"
+        ]
+        metrics["rollout/pcpr/trajectory_resampled_low_range_group"] = stats[
+            "pcpr_low_range_trajectory_resampled"
+        ]
+        reason_resample_total = (
+            stats["pcpr_bad_trajectory_resampled"]
+            + stats["pcpr_low_range_trajectory_resampled"]
+        )
+        if reason_resample_total != stats["pcpr_trajectory_resampled"]:
+            raise RuntimeError(
+                "PCPR trajectory-resample reason counts do not match the aggregate: "
+                f"bad_group={stats['pcpr_bad_trajectory_resampled']}, "
+                f"low_range_group={stats['pcpr_low_range_trajectory_resampled']}, "
+                f"total={stats['pcpr_trajectory_resampled']}"
+            )
+
         print(
             "[PCPR] "
             f"step={self.global_step}, groups={stats['groups']}, "
@@ -2396,9 +2487,13 @@ class RayPPOTrainer:
             f"pcpr_enabled={stats['pcpr_enabled']}, "
             f"pcpr_runtime={int(pcpr_runtime_enabled)}, "
             f"pcpr_bad_groups={stats['pcpr_bad_groups_selected']}/{stats['pcpr_candidate_bad_groups']}, "
+            f"pcpr_low_range_groups="
+            f"{stats['pcpr_low_range_groups_selected']}/{stats['pcpr_candidate_low_range_groups']}, "
             f"pcpr_near_groups={stats['pcpr_near_score_rewrite_groups']}/{stats['pcpr_candidate_near_groups']}, "
             f"pcpr_selected={stats['pcpr_trajectory_samples_selected']}, "
             f"pcpr_resampled={stats['pcpr_trajectory_resampled']}, "
+            f"pcpr_resampled_bad_group={stats['pcpr_bad_trajectory_resampled']}, "
+            f"pcpr_resampled_low_range_group={stats['pcpr_low_range_trajectory_resampled']}, "
             f"pcpr_score_rewrites={stats['pcpr_near_score_rewrite_responses']}, "
             f"pcpr_accepted={stats['pcpr_accepted_modified_responses']}, "
             f"pcpr_generate_time={stats['resample_generate_time_s']:.2f}s, "

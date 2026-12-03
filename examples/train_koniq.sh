@@ -1,31 +1,43 @@
-IFS=',' read -ra GPUS <<< "$CUDA_VISIBLE_DEVICES"
-NUM_GPUS=${#GPUS[@]}
+#!/usr/bin/env bash
+set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 export Q_COMPASS_ROOT="$(cd -- "${SCRIPT_DIR}/.." && pwd)"
+cd "${Q_COMPASS_ROOT}"
 
-# Keep same-node GPU P2P enabled. Socket fallback needs more than the
-# container's 64 MB /dev/shm for four NCCL ranks.
-export NCCL_P2P_DISABLE=0
-export NCCL_IB_DISABLE=1
-export NCCL_SHM_DISABLE=1
-export NCCL_SOCKET_IFNAME=lo
+MODEL_PATH="${MODEL_PATH:-Qwen/Qwen3-VL-4B-Instruct}"
+TRAIN_JSONL="${TRAIN_JSONL:-${Q_COMPASS_ROOT}/KONIQ/train.jsonl}"
+VAL_JSONL="${VAL_JSONL:-${Q_COMPASS_ROOT}/KONIQ/test.jsonl}"
+CHECKPOINT_DIR="${CHECKPOINT_DIR:-${Q_COMPASS_ROOT}/checkpoints/Q-Compass/koniq-qwen3-vl-4b}"
 
-export NCCL_DEBUG=INFO
+if [[ -n "${CUDA_VISIBLE_DEVICES:-}" ]]; then
+    IFS=',' read -ra VISIBLE_GPUS <<< "${CUDA_VISIBLE_DEVICES}"
+    NUM_GPUS="${NUM_GPUS:-${#VISIBLE_GPUS[@]}}"
+else
+    NUM_GPUS="${NUM_GPUS:-2}"
+fi
+if ! [[ "${NUM_GPUS}" =~ ^[1-9][0-9]*$ ]]; then
+    echo "NUM_GPUS must be a positive integer." >&2
+    exit 1
+fi
+for DATA_FILE in "${TRAIN_JSONL}" "${VAL_JSONL}"; do
+    if [[ ! -f "${DATA_FILE}" ]]; then
+        echo "Dataset JSONL not found: ${DATA_FILE}" >&2
+        exit 1
+    fi
+done
 
-set -x
+export TOKENIZERS_PARALLELISM="${TOKENIZERS_PARALLELISM:-false}"
+export VLLM_WORKER_MULTIPROC_METHOD="${VLLM_WORKER_MULTIPROC_METHOD:-spawn}"
 
-MODEL_PATH="Qwen/Qwen3-VL-8B-Instruct"
-# W&B reads credentials from WANDB_API_KEY or the local login.
-
-python3 -m verl.trainer.main \
-    config="${Q_COMPASS_ROOT}/examples/koniq.yaml" \
-    data.train_files="${Q_COMPASS_ROOT}/KONIQ/train.jsonl" \
-    data.val_files="${Q_COMPASS_ROOT}/KONIQ/test.jsonl" \
-    worker.actor.model.model_path=${MODEL_PATH} \
-    worker.actor.model.lora.rank=32 \
-    worker.actor.optim.lr=5e-5 \
-    trainer.experiment_name=koniq-qwen3-vl-8b \
-    trainer.n_gpus_per_node=4 \
-    trainer.find_last_checkpoint=false \
-    # trainer.load_checkpoint_path="${Q_COMPASS_ROOT}/checkpoints/<project>/<experiment>/global_step_<N>"
+"${PYTHON:-python}" -m verl.trainer.main \
+    "config=${Q_COMPASS_ROOT}/examples/koniq.yaml" \
+    "data.train_files=${TRAIN_JSONL}" \
+    "data.val_files=${VAL_JSONL}" \
+    "data.format_prompt=${Q_COMPASS_ROOT}/examples/format_prompt/koniq.jinja" \
+    "worker.reward.reward_function=${Q_COMPASS_ROOT}/examples/reward_function/reason_koniq.py:compute_score" \
+    "worker.actor.model.model_path=${MODEL_PATH}" \
+    "trainer.n_gpus_per_node=${NUM_GPUS}" \
+    "trainer.save_checkpoint_path=${CHECKPOINT_DIR}" \
+    "trainer.pcpr_local_log_dir=${CHECKPOINT_DIR}/pcpr_log" \
+    "$@"

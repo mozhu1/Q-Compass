@@ -262,7 +262,7 @@ def compute_grpo_passk_outcome_advantage(
         advantages[i_max] = (r_max - r_second_max) / (torch.std(torch.tensor(id2score[idx])) + eps)
 
     returns = advantages.unsqueeze(-1) * response_mask
-    return returns, returns
+    return returns, returns  ###############z这是什么操作
 
 
 @register_adv_estimator(AdvantageEstimator.RLOO)

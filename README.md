@@ -1,139 +1,91 @@
-# Q-compass
+<h1 align="center">Q-Compass</h1>
 
-Q-Compass improves reasoning-based image quality assessment by using quality labels as a training-time self-teacher to steer quality optimization and orient reasoning learning.
+<p align="center">
+  <strong>Quality-Anchored Self-Distilled Policy Optimization<br>for Image Quality Assessment</strong>
+</p>
 
-> [!IMPORTANT]
-> Set up the runtime by following the [official EasyR1 repository](https://github.com/hiyouga/EasyR1)
-> and its Docker instructions first. Verify that an original EasyR1 example runs successfully before
-> launching the Q-compass training script.
+<p align="center">
+  <img src="https://img.shields.io/badge/AAAI--27-Accepted-2563eb" alt="Accepted to AAAI-27">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-green.svg" alt="Apache 2.0 License"></a>
+  <img src="https://img.shields.io/badge/Python-3.10-3776AB?logo=python&logoColor=white" alt="Python 3.10">
+</p>
 
-## Repository Layout
+<p align="center">
+  <a href="#environment">Environment</a> &bull;
+  <a href="#data-preparation">Data</a> &bull;
+  <a href="#training">Training</a> &bull;
+  <a href="#inference">Inference</a>
+</p>
 
-```text
-Q-compass/
-|-- examples/
-|   |-- koniq.yaml                                  # KonIQ training configuration
-|   |-- train_koniq.sh
-|   |-- format_prompt/                              # Prompt templates
-|   `-- reward_function/                            # Custom reward functions
-|-- verl/                                           # Training framework
-|-- Dockerfile
-|-- requirements.4090-cu121.txt
-`-- requirements.h100-cu128.txt
+**Accepted to AAAI 2027 (AAAI-27).** Official implementation of Q-Compass.
+
+Q-Compass improves reasoning-based image quality assessment by using quality labels as a training-time self-teacher to guide quality optimization and reasoning learning.
+
+## Environment
+
+Use Linux, Python 3.10, NVIDIA GPUs, and the CUDA 12.8 toolkit (including `nvcc`) with a compatible driver. The default training example uses two H100 GPUs. Inference uses Hugging Face Transformers and a trained LoRA adapter.
+
+```bash
+git clone https://github.com/mozhu1/Q-Compass.git
+cd Q-Compass
+conda create -n q-compass python=3.10 -y
+conda activate q-compass
+
+python -m pip install --upgrade pip
+python -m pip install torch==2.8.0 torchvision==0.23.0 torchaudio==2.8.0 \
+  --index-url https://download.pytorch.org/whl/cu128
+python -m pip install -r requirements.txt
+python -m pip install packaging ninja
+python -m pip install flash-attn==2.8.3 --no-build-isolation
+python -m pip install -e . --no-deps
 ```
 
-## Environment Setup
-
-For Docker and base environment setup, follow the
-[official EasyR1 installation guide](https://github.com/hiyouga/EasyR1#requirements).
-
-Two environment examples are provided for reference:
-
-| File | Environment |
-| --- | --- |
-| [`requirements.4090-cu121.txt`](requirements.4090-cu121.txt) | NVIDIA RTX 4090 / CUDA 12.1 |
-| [`requirements.h100-cu128.txt`](requirements.h100-cu128.txt) | NVIDIA H100 / CUDA 12.8 |
-
-Use the example that matches your GPU and CUDA stack after preparing the EasyR1 base environment.
+For an existing EasyR1 environment, install the dependencies above in that environment. The [EasyR1 installation guide](https://github.com/hiyouga/EasyR1#requirements) also provides Docker setup instructions.
 
 ## Data Preparation
 
-The default script reads:
+Prepare KonIQ training and test JSONL files at `KONIQ/train.jsonl` and `KONIQ/test.jsonl`. Each line contains a question, a quality score from 1 to 5 wrapped in `<answer>` tags, and the image path.
 
-```text
-KONIQ/
-|-- train.jsonl
-`-- test.jsonl
+```json
+{"problem":"<image>Assess the perceptual quality of this image and provide a score from 1.00 to 5.00.","answer":"<answer>3.42</answer>","images":["/absolute/path/to/image.jpg"]}
 ```
 
-Each JSONL sample must provide the fields configured in the YAML file:
-
-- `problem`: input question
-- `answer`: quality score or reference answer
-- `images`: list of image paths
-
-The training script resolves the repository root as `Q_COMPASS_ROOT` and reads:
-
-```text
-${Q_COMPASS_ROOT}/examples/koniq.yaml
-${Q_COMPASS_ROOT}/KONIQ/train.jsonl
-${Q_COMPASS_ROOT}/KONIQ/test.jsonl
-```
-
-The repository can therefore be moved or renamed without updating user-specific absolute paths. If
-the dataset is stored elsewhere, update the two data arguments in
-[`examples/train_koniq.sh`](examples/train_koniq.sh).
+Use the same JSONL format for inference on other datasets. Image paths must exist on the machine running the code.
 
 ## Training
 
-From the repository root on Linux or WSL:
+Run from the repository root. The base model can be a Hugging Face model ID or a local model directory.
 
 ```bash
-cd /path/to/Q-compass
-CUDA_VISIBLE_DEVICES=0,1,2,3 \
-  bash examples/train_koniq.sh
+CUDA_VISIBLE_DEVICES=0,1 \
+MODEL_PATH=Qwen/Qwen3-VL-4B-Instruct \
+bash examples/train_koniq.sh
 ```
 
-When using Git Bash with the current Windows workspace:
+For data stored elsewhere, pass its paths through the environment.
 
 ```bash
-CUDA_VISIBLE_DEVICES=0,1,2,3 \
-  bash /c/Users/your-user/Desktop/Q-compass/examples/train_koniq.sh
+CUDA_VISIBLE_DEVICES=0,1 \
+TRAIN_JSONL=/path/to/train.jsonl \
+VAL_JSONL=/path/to/test.jsonl \
+MODEL_PATH=/path/to/Qwen3-VL-4B-Instruct \
+bash examples/train_koniq.sh
 ```
 
-To launch WSL from PowerShell:
+Checkpoints are written to `checkpoints/Q-Compass/koniq-qwen3-vl-4b/`. With the default LoRA-only saving mode, use the checkpoint's `actor/lora_adapter/` directory for inference.
 
-```powershell
-wsl bash -lc 'cd /mnt/c/Users/your-user/Desktop/Q-compass && CUDA_VISIBLE_DEVICES=0,1,2,3 bash examples/train_koniq.sh'
-```
+## Inference
 
-`CUDA_VISIBLE_DEVICES=0,1,2,3 bash C:\Users\...` mixes Bash syntax with a Windows path and
-normally does not work. Use `/c/Users/...` with Git Bash or `/mnt/c/Users/...` with WSL.
-
-## Training Configuration
-
-The main configuration is
-[`examples/koniq.yaml`](examples/koniq.yaml):
-
-| Setting | Current value | Description |
-| --- | --- | --- |
-| `worker.actor.model.model_path` | `Qwen/Qwen3-VL-8B-Instruct` | Base model |
-| `algorithm.adv_estimator` | `grpo` | Advantage estimator |
-| `worker.actor.model.lora.rank` | `32` | LoRA rank |
-| `worker.rollout.n` | `8` | Rollouts per prompt |
-| `trainer.project_name` | `Q-compass` | W&B project name |
-| `trainer.experiment_name` | `koniq-qwen3-vl-8b` | Experiment name |
-| `trainer.n_gpus_per_node` | `4` | GPUs per node |
-| `trainer.total_epochs` | `15` | Training epochs |
-| `trainer.logger` | `file`, `wandb` | Logging backends |
-
-The shell script overrides several YAML settings, including the model path, LoRA rank, learning
-rate, experiment name, and GPU count. When changing the number of GPUs, also update
-`trainer.n_gpus_per_node` in the script.
-
-Configure W&B through an environment variable:
+Provide an evaluation JSONL, the base model used for training, and a LoRA adapter.
 
 ```bash
-export WANDB_API_KEY="your-api-key"
+CUDA_VISIBLE_DEVICES=0 \
+python infer_iqa.py \
+  /path/to/test.jsonl \
+  Qwen/Qwen3-VL-4B-Instruct \
+  checkpoints/Q-Compass/koniq-qwen3-vl-4b/global_step_450/actor/lora_adapter
 ```
 
-## Resume Training
+Predictions are saved under `outputs/csv/`, and PLCC/SRCC are printed when valid labels are available. Invalid outputs are retried automatically. To choose an output directory, set `INFER_OUTPUT_DIR=/path/to/results`. Inference waits for 20 GiB of free GPU memory by default; adjust `INFER_MIN_FREE_GB` for your GPU and workload.
 
-To resume from a specific checkpoint, add the following override to the training command:
-
-```bash
-trainer.load_checkpoint_path=/path/to/checkpoint
-```
-
-## Troubleshooting
-
-- Out of memory: reduce `worker.rollout.gpu_memory_utilization`, the rollout batch size, or the
-  per-device micro batch size.
-- Image token limit exceeded: increase `data.max_prompt_length` or reduce `data.max_pixels`.
-- Unstable Hugging Face connectivity: set `HF_ENDPOINT=https://hf-mirror.com`.
-- NCCL communication errors: the current script configures socket fallback for four GPUs on one
-  machine with limited `/dev/shm`. Adjust the NCCL settings for the target cluster topology.
-
-## Acknowledgements and License
-
-Q-compass is built on EasyR1 and veRL. See [LICENSE](LICENSE) for license information.
+Q-Compass builds on [EasyR1](https://github.com/hiyouga/EasyR1) and [veRL](https://github.com/volcengine/verl). See [LICENSE](LICENSE).
