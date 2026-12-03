@@ -19,11 +19,9 @@
 
 **Accepted to AAAI 2027 (AAAI-27).** Official implementation of Q-Compass.
 
-Q-Compass improves reasoning-based image quality assessment by using quality labels as a training-time self-teacher to guide quality optimization and reasoning learning.
-
 ## Environment
 
-Use Linux, Python 3.10, NVIDIA GPUs, and the CUDA 12.8 toolkit (including `nvcc`) with a compatible driver. Training uses four GPUs. Inference uses Hugging Face Transformers and a trained LoRA adapter.
+Use Linux, Python 3.10, and CUDA 12.8 (including `nvcc`).
 
 ```bash
 git clone https://github.com/mozhu1/Q-Compass.git
@@ -40,33 +38,25 @@ python -m pip install flash-attn==2.8.3 --no-build-isolation
 python -m pip install -e . --no-deps
 ```
 
-For an existing EasyR1 environment, install the dependencies above in that environment. The [EasyR1 installation guide](https://github.com/hiyouga/EasyR1#requirements) also provides Docker setup instructions.
-
 ## Data Preparation
 
-The KonIQ split files are provided in `KONIQ/train.jsonl` (8,058 images) and `KONIQ/test.jsonl` (2,015 images), with scores on a 0–5 scale. Download the dataset images separately. Image entries in the JSONL files are relative to `KONIQ_PARENT`.
+Download the KonIQ images and set their directory:
 
 ```bash
 export KONIQ_PARENT=/path/to/koniq/1024x768
 ```
 
-For an entry such as `"images": ["image.jpg"]`, the image must be at `$KONIQ_PARENT/image.jpg`. You can also edit `KONIQ_PARENT` directly in `examples/train_koniq_4gpu.sh` and `infer_iqa.py`.
-
 ## Training
 
-Run from the repository root. The default model is `Qwen/Qwen3-VL-8B-Instruct`, using GPUs `0,1,2,3`.
+Run from the repository root with four GPUs:
 
 ```bash
-bash examples/train_koniq_4gpu.sh
+CUDA_VISIBLE_DEVICES=0,1,2,3 bash examples/train_koniq_4gpu.sh
 ```
-
-Set `CUDA_VISIBLE_DEVICES` to select four different GPUs, or `MODEL_PATH` to use a local copy of the base model. The training settings are in `examples/koniq_4gpu.yaml`.
-
-Checkpoints are written to `checkpoints/Q-Compass/koniq-qwen3-vl-8b/`. With the default LoRA-only saving mode, use the checkpoint's `actor/lora_adapter/` directory for inference.
 
 ## Inference
 
-The script reads `KONIQ/test.jsonl` automatically. Provide the base model used for training and its LoRA adapter.
+Replace `xxx` with your checkpoint step:
 
 ```bash
 CUDA_VISIBLE_DEVICES=0 \
@@ -75,6 +65,6 @@ python infer_iqa.py \
   checkpoints/Q-Compass/koniq-qwen3-vl-8b/global_step_xxx/actor/lora_adapter
 ```
 
-Replace `xxx` with your checkpoint step. Predictions are saved under `outputs/csv/`, with PLCC/SRCC printed for valid labels. Invalid outputs are retried automatically. Use `--input-jsonl /path/to/test.jsonl` for another split. Inference waits for 20 GiB of free GPU memory by default; adjust `INFER_MIN_FREE_GB` for your GPU and workload.
+Results are saved to `outputs/csv/`.
 
 Q-Compass builds on [EasyR1](https://github.com/hiyouga/EasyR1) and [veRL](https://github.com/volcengine/verl). See [LICENSE](LICENSE).
