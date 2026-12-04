@@ -11,6 +11,9 @@
 </p>
 
 <p align="center">
+  <a href="#overview">Overview</a> &bull;
+  <a href="#method">Method</a> &bull;
+  <a href="#results">Results</a> &bull;
   <a href="#environment">Environment</a> &bull;
   <a href="#data-preparation">Data</a> &bull;
   <a href="#training">Training</a> &bull;
@@ -18,6 +21,30 @@
 </p>
 
 **Accepted to AAAI 2027 (AAAI-27).** Official implementation of Q-Compass.
+
+## Overview
+
+<p align="center">
+  <a href="assets/figures/framework.png">
+    <img src="assets/figures/framework.png" width="100%" alt="Overall framework of Q-Compass">
+  </a>
+</p>
+
+## Method
+
+<p align="center">
+  <a href="assets/figures/ldte_lcrd.png">
+    <img src="assets/figures/ldte_lcrd.png" width="100%" alt="LDTE on the left and LCRD on the right">
+  </a>
+</p>
+
+## Results
+
+<p align="center">
+  <a href="assets/figures/koniq_single_inference.pdf">
+    <img src="assets/figures/koniq_single_inference.png" width="100%" alt="Single-inference comparison of Q-Insight and Q-Compass on KonIQ">
+  </a>
+</p>
 
 ## Environment
 
