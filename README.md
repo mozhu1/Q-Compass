@@ -1,5 +1,5 @@
 <h1 align="center">
-  <img src="assets/branding/q-compass-logo.png" alt="Q-Compass logo" width="56" height="56" align="absmiddle">
+  <img src="assets/branding/q-compass-logo-v2.png" alt="Q-Compass logo" width="56" height="56" align="absmiddle">
   Q-Compass
 </h1>
 
