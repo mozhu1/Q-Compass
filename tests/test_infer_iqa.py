@@ -1,4 +1,5 @@
 import json
+import math
 import types
 import unittest
 from contextlib import nullcontext
@@ -15,6 +16,12 @@ class DatasetSetupTests(unittest.TestCase):
         self.assertEqual(Path(args.input_jsonl), infer_iqa.PROJECT_ROOT / "KONIQ/test.jsonl")
         args = infer_iqa.parse_args(["base-model", "adapter", "--input-jsonl", "other.jsonl"])
         self.assertEqual(args.input_jsonl, "other.jsonl")
+        args = infer_iqa.parse_args(["base-model", "adapter", "val.jsonl"])
+        self.assertEqual(args.input_jsonl, "val.jsonl")
+
+    def test_cli_rejects_two_conflicting_dataset_arguments(self):
+        with self.assertRaises(SystemExit):
+            infer_iqa.parse_args(["base-model", "adapter", "val.jsonl", "--input-jsonl", "test.jsonl"])
 
     def test_relative_images_require_a_configured_parent(self):
         with TemporaryDirectory() as directory:
@@ -162,6 +169,60 @@ class GpuMemoryWaitTests(unittest.TestCase):
         sleep.assert_called_once_with(8.0)
 
 
+class IqaMetricTests(unittest.TestCase):
+    def test_error_metrics_and_correlations(self):
+        metrics = infer_iqa.compute_iqa_metrics([1.0, 2.0, 4.0], [1.0, 3.0, 5.0])
+        self.assertAlmostEqual(metrics["PLCC"], 0.9819805060619657)
+        self.assertAlmostEqual(metrics["SRCC"], 1.0)
+        self.assertAlmostEqual(metrics["MAE"], 2 / 3)
+        self.assertAlmostEqual(metrics["RMSE"], math.sqrt(2 / 3))
+
+    def test_negative_correlations_keep_their_sign_and_original_errors(self):
+        metrics = infer_iqa.compute_iqa_metrics([3.0, 2.0, 1.0], [1.0, 2.0, 3.0])
+        self.assertAlmostEqual(metrics["PLCC"], -1.0)
+        self.assertAlmostEqual(metrics["SRCC"], -1.0)
+        self.assertAlmostEqual(metrics["MAE"], 4 / 3)
+        self.assertAlmostEqual(metrics["RMSE"], math.sqrt(8 / 3))
+
+    def test_undefined_correlations_still_report_valid_error_metrics(self):
+        for predictions, labels, error in [([2.0], [3.0], 1.0), ([2.0, 2.0], [1.0, 3.0], 1.0)]:
+            with self.subTest(predictions=predictions):
+                metrics = infer_iqa.compute_iqa_metrics(predictions, labels)
+                self.assertIsNone(metrics["PLCC"])
+                self.assertIsNone(metrics["SRCC"])
+                self.assertEqual(metrics["MAE"], error)
+                self.assertEqual(metrics["RMSE"], error)
+        self.assertTrue(all(value is None for value in infer_iqa.compute_iqa_metrics([], []).values()))
+
+    def test_rejects_unpaired_or_nonfinite_values(self):
+        for predictions, labels in [([1.0], []), ([float("nan")], [1.0]), ([1.0], [float("inf")])]:
+            with self.subTest(predictions=predictions, labels=labels), self.assertRaises(ValueError):
+                infer_iqa.compute_iqa_metrics(predictions, labels)
+
+    def test_summary_deduplicates_rows_and_excludes_missing_or_invalid_scores(self):
+        rows = [
+            {"image_path": "a.jpg", "pred_score": "5.0", "label_score": "1.0"},
+            {"image_path": "a.jpg", "pred_score": "1.0", "label_score": "1.0"},
+            {"image_path": "b.jpg", "pred_score": "2.0", "label_score": "3.0"},
+            {"image_path": "c.jpg", "pred_score": "4.0", "label_score": "5.0"},
+            {"image_path": "d.jpg", "pred_score": "99", "label_score": "1.0"},
+            {"image_path": "e.jpg", "pred_score": "", "label_score": "1.0"},
+            {"image_path": "f.jpg", "pred_score": "2.0", "label_score": ""},
+        ]
+        with TemporaryDirectory() as directory:
+            output = str(Path(directory) / "results.csv")
+            infer_iqa.write_rows(output, rows, infer_iqa.RESULT_COLUMNS)
+            args = types.SimpleNamespace(input_jsonl="val.jsonl", model_name="test-model", lora_ckpt_path="adapter", output_csv=output)
+            summary = json.loads(Path(infer_iqa.save_metric_summary(args, 7)).read_text(encoding="utf-8"))
+        self.assertEqual(summary["total_samples"], 7)
+        self.assertEqual(summary["output_rows"], 6)
+        self.assertEqual(summary["valid_pairs"], 3)
+        self.assertEqual(summary["excluded_rows"], 3)
+        self.assertEqual(summary["missing_samples"], 1)
+        self.assertAlmostEqual(summary["MAE"], 2 / 3)
+        self.assertAlmostEqual(summary["RMSE"], math.sqrt(2 / 3))
+
+
 class InferenceWorkflowTests(unittest.TestCase):
     def test_infer_retries_failed_samples_and_resumes_the_saved_csv(self):
         transformers = types.ModuleType("transformers")
@@ -208,12 +269,19 @@ class InferenceWorkflowTests(unittest.TestCase):
                 rows = infer_iqa.iter_output_rows(output)
                 infer_iqa.infer(str(dataset), "test-model", str(adapter))
                 resumed = infer_iqa.iter_output_rows(output)
+                metrics = json.loads(Path(output).with_suffix(".metrics.json").read_text(encoding="utf-8"))
 
             self.assertEqual([row["parse_status"] for row in rows], ["initial_ok", "retry_ok"])
             self.assertEqual([float(row["pred_score"]) for row in rows], [3.2, 4.1])
             self.assertEqual(rows[1]["final_response"], retry)
             self.assertEqual(generate.call_count, 2)
             self.assertEqual(len(resumed), 2)
+            self.assertEqual(metrics["input_jsonl"], str(dataset.resolve()))
+            self.assertEqual(metrics["valid_pairs"], 2)
+            self.assertAlmostEqual(metrics["PLCC"], 1.0)
+            self.assertAlmostEqual(metrics["SRCC"], 1.0)
+            self.assertAlmostEqual(metrics["MAE"], 0.15)
+            self.assertAlmostEqual(metrics["RMSE"], math.sqrt(0.025))
 
 
 if __name__ == "__main__":

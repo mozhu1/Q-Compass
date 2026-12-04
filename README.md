@@ -83,15 +83,16 @@ CUDA_VISIBLE_DEVICES=0,1,2,3 bash examples/train_koniq_4gpu.sh
 
 ## Inference
 
-Replace `xxx` with your checkpoint step:
+Replace `xxx` with your checkpoint step and set the last argument to your validation or test JSONL:
 
 ```bash
 CUDA_VISIBLE_DEVICES=0 \
 python infer_iqa.py \
   Qwen/Qwen3-VL-8B-Instruct \
-  checkpoints/Q-Compass/koniq-qwen3-vl-8b/global_step_xxx/actor/lora_adapter
+  checkpoints/Q-Compass/koniq-qwen3-vl-8b/global_step_xxx/actor/lora_adapter \
+  KONIQ/test.jsonl
 ```
 
-Results are saved to `outputs/csv/`.
+Predictions and PLCC/SRCC/MAE/RMSE summaries are saved to `outputs/csv/` as `.csv` and `.metrics.json` files.
 
 Q-Compass builds on [EasyR1](https://github.com/hiyouga/EasyR1) and [veRL](https://github.com/volcengine/verl). See [LICENSE](LICENSE).

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run Q-Compass inference on KONIQ/test.jsonl with a base model and LoRA.
+"""Run Q-Compass inference and evaluate a validation or test JSONL.
 
 Public API: ``infer(input_jsonl, model_path, lora_path)``.
 """
@@ -10,6 +10,7 @@ import argparse
 import csv
 import html
 import json
+import math
 import os
 import re
 import time
@@ -119,8 +120,13 @@ def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("model_path", help="Qwen-VL base model name or local path")
     parser.add_argument("lora_path", help="LoRA adapter directory")
-    parser.add_argument("--input-jsonl", default=str(DEFAULT_INPUT_JSONL), help="Evaluation JSONL (default: KONIQ/test.jsonl)")
-    return parser.parse_args(argv)
+    parser.add_argument("dataset_jsonl", nargs="?", help="Validation or test JSONL (default: KONIQ/test.jsonl)")
+    parser.add_argument("--input-jsonl", help="Alternative to the third positional JSONL argument")
+    args = parser.parse_args(argv)
+    if args.dataset_jsonl is not None and args.input_jsonl is not None:
+        parser.error("Pass the JSONL either as the third argument or with --input-jsonl, not both.")
+    args.input_jsonl = args.input_jsonl or args.dataset_jsonl or str(DEFAULT_INPUT_JSONL)
+    return args
 
 
 def dataset_tag(input_jsonl: str) -> str:
@@ -773,6 +779,51 @@ def load_metric_scores(output_csv: str) -> tuple[list[float], list[float], int]:
     return predictions, labels, len(latest_rows)
 
 
+def compute_iqa_metrics(predictions: list[float], labels: list[float]) -> dict[str, Optional[float]]:
+    """Calculate all metrics from the same unmodified prediction/label pairs."""
+    if len(predictions) != len(labels):
+        raise ValueError("Predictions and labels must have the same length.")
+    if not all(math.isfinite(value) for value in predictions + labels):
+        raise ValueError("Predictions and labels must be finite.")
+    metrics: dict[str, Optional[float]] = {"PLCC": None, "SRCC": None, "MAE": None, "RMSE": None}
+    if not predictions:
+        return metrics
+    errors = [prediction - label for prediction, label in zip(predictions, labels)]
+    metrics["MAE"] = math.fsum(abs(error) for error in errors) / len(errors)
+    metrics["RMSE"] = math.sqrt(math.fsum(error * error for error in errors) / len(errors))
+    if len(predictions) > 1 and len(set(predictions)) > 1 and len(set(labels)) > 1:
+        metrics["PLCC"] = float(pearsonr(predictions, labels).statistic)
+        metrics["SRCC"] = float(spearmanr(predictions, labels).statistic)
+    return metrics
+
+
+def save_metric_summary(args: argparse.Namespace, total_samples: int) -> str:
+    predictions, labels, output_count = load_metric_scores(args.output_csv)
+    valid_count = len(predictions)
+    excluded_count = output_count - valid_count
+    metrics = compute_iqa_metrics(predictions, labels)
+    log(f"Evaluation | dataset={args.input_jsonl} total={total_samples} output rows={output_count} valid={valid_count} excluded={excluded_count}")
+    for name, value in metrics.items():
+        log(f"{name}: {value:.6f}" if value is not None else f"{name}: undefined (insufficient data or constant scores)")
+    summary = {
+        "input_jsonl": os.path.abspath(args.input_jsonl),
+        "model_path": args.model_name,
+        "lora_path": os.path.abspath(args.lora_ckpt_path),
+        "output_csv": os.path.abspath(args.output_csv),
+        "total_samples": total_samples,
+        "output_rows": output_count,
+        "valid_pairs": valid_count,
+        "excluded_rows": excluded_count,
+        "missing_samples": max(total_samples - output_count, 0),
+        **metrics,
+    }
+    summary_path = Path(args.output_csv).with_suffix(".metrics.json")
+    ensure_parent_dir(str(summary_path))
+    summary_path.write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    log(f"Metrics JSON: {summary_path.resolve()}")
+    return str(summary_path.resolve())
+
+
 def result_row_for_output(
     example: dict[str, Any],
     format_prompt: Optional[str],
@@ -988,25 +1039,7 @@ def run_worker(args: argparse.Namespace, rank: int, world_size: int, local_rank:
     if world_size > 1:
         merge_rank_csvs(args.output_csv, world_size)
 
-    predictions, labels, output_count = load_metric_scores(args.output_csv)
-    valid_count = len(predictions)
-    failed_count = max(output_count - valid_count, 0)
-    log(f"Evaluation | output rows={output_count} valid={valid_count} excluded={failed_count}")
-    if valid_count > 1:
-        raw_plcc = pearsonr(predictions, labels).statistic
-        raw_srcc = spearmanr(predictions, labels).statistic
-        if raw_srcc < 0:
-            predictions = [-score for score in predictions]
-            log(
-                f"Score direction is reversed relative to labels; "
-                f"raw PLCC={raw_plcc:.6f}, raw SRCC={raw_srcc:.6f}"
-            )
-        plcc = pearsonr(predictions, labels).statistic
-        srcc = spearmanr(predictions, labels).statistic
-        log(f"PLCC: {plcc:.6f}")
-        log(f"SRCC: {srcc:.6f}")
-    else:
-        log("Not enough valid predictions to calculate PLCC/SRCC")
+    save_metric_summary(args, total_samples)
     log(f"Output CSV: {os.path.abspath(args.output_csv)}")
     log(f"Runtime: {format_seconds(time.perf_counter() - started)}")
 
