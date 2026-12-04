@@ -24,6 +24,8 @@
 
 ## Overview
 
+Q-Compass improves reasoning-based image quality assessment by using quality labels as a training-time self-teacher to steer quality optimization and orient reasoning learning.
+
 <p align="center">
   <a href="assets/figures/framework.png">
     <img src="assets/figures/framework.png" width="100%" alt="Overall framework of Q-Compass">
@@ -37,6 +39,9 @@
     <img src="assets/figures/ldte_lcrd.png" width="100%" alt="LDTE on the left and LCRD on the right">
   </a>
 </p>
+
+- **LDTE** explores policy-compatible trajectories near quality labels and inserts them into weak rollout groups to guide score optimization.
+- **LCRD** distills label-conditioned reasoning into the original policy and aligns final scores with quality labels.
 
 ## Results
 
