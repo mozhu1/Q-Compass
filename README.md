@@ -1,4 +1,7 @@
-<h1 align="center">Q-Compass</h1>
+<h1 align="center">
+  <img src="assets/branding/q-compass-logo.png" alt="Q-Compass logo" width="56" height="56" align="absmiddle">
+  Q-Compass
+</h1>
 
 <p align="center">
   <strong>Quality-Anchored Self-Distilled Policy Optimization<br>for Image Quality Assessment</strong>
