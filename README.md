@@ -1,5 +1,5 @@
 <h1 align="center">
-  <img src="assets/branding/q-compass-logo-v4.png" alt="Q-Compass logo: sinan-inspired exploration and teacher-student calibration" width="72" height="72" align="absmiddle">
+  <img src="assets/branding/q-compass-logo-v4.png" alt="Q-Compass logo: sinan-inspired exploration and teacher-student calibration" width="32" height="32" align="absmiddle">
   Q-Compass
 </h1>
 
