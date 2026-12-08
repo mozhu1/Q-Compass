@@ -1,5 +1,5 @@
 <h1 align="center">
-  <img src="assets/branding/q-compass-logo-v4.png" alt="Q-Compass logo: sinan-inspired exploration and teacher-student calibration" width="32" height="32" align="absmiddle">
+  <img src="https://raw.githubusercontent.com/mozhu1/Q-Compass/46e264acf1ab4fb6dcd39d9e0aa1837ad56bc700/assets/branding/q-compass-logo-v4.png" alt="Q-Compass logo: sinan-inspired exploration and teacher-student calibration" width="32" height="32" align="absmiddle">
   Q-Compass
 </h1>
 
@@ -27,16 +27,16 @@
 Q-Compass improves reasoning-based image quality assessment by using quality labels as a training-time self-teacher to steer quality optimization and orient reasoning learning.
 
 <p align="center">
-  <a href="assets/figures/framework.png">
-    <img src="assets/figures/framework.png" width="100%" alt="Overall framework of Q-Compass">
+  <a href="https://raw.githubusercontent.com/mozhu1/Q-Compass/46e264acf1ab4fb6dcd39d9e0aa1837ad56bc700/assets/figures/framework.png">
+    <img src="https://raw.githubusercontent.com/mozhu1/Q-Compass/46e264acf1ab4fb6dcd39d9e0aa1837ad56bc700/assets/figures/framework.png" width="100%" alt="Overall framework of Q-Compass">
   </a>
 </p>
 
 ## Method
 
 <p align="center">
-  <a href="assets/figures/ldte_lcrd.png">
-    <img src="assets/figures/ldte_lcrd.png" width="100%" alt="LDTE on the left and LCRD on the right">
+  <a href="https://raw.githubusercontent.com/mozhu1/Q-Compass/46e264acf1ab4fb6dcd39d9e0aa1837ad56bc700/assets/figures/ldte_lcrd.png">
+    <img src="https://raw.githubusercontent.com/mozhu1/Q-Compass/46e264acf1ab4fb6dcd39d9e0aa1837ad56bc700/assets/figures/ldte_lcrd.png" width="100%" alt="LDTE on the left and LCRD on the right">
   </a>
 </p>
 
@@ -46,8 +46,8 @@ Q-Compass improves reasoning-based image quality assessment by using quality lab
 ## Results
 
 <p align="center">
-  <a href="assets/figures/koniq_single_inference.pdf">
-    <img src="assets/figures/koniq_single_inference.png" width="100%" alt="Single-inference comparison of Q-Insight and Q-Compass on KonIQ">
+  <a href="https://github.com/mozhu1/Q-Compass/blob/46e264acf1ab4fb6dcd39d9e0aa1837ad56bc700/assets/figures/koniq_single_inference.pdf">
+    <img src="https://raw.githubusercontent.com/mozhu1/Q-Compass/46e264acf1ab4fb6dcd39d9e0aa1837ad56bc700/assets/figures/koniq_single_inference.png" width="100%" alt="Single-inference comparison of Q-Insight and Q-Compass on KonIQ">
   </a>
 </p>
 
