@@ -15,16 +15,16 @@
 </p>
 
 <p align="center">
-  <a href="#motivation">Motivation</a> &bull;
-  <a href="#overview">Overview</a> &bull;
-  <a href="#method">Method</a> &bull;
-  <a href="#results">Results</a> &bull;
-  <a href="#code">Code</a>
+  <a href="#-motivation">Motivation</a> &bull;
+  <a href="#-overview">Overview</a> &bull;
+  <a href="#-method">Method</a> &bull;
+  <a href="#-results">Results</a> &bull;
+  <a href="#-code">Code</a>
 </p>
 
 **Accepted to AAAI 2027 (AAAI-27).** Official project page for Q-Compass.
 
-## Motivation
+## 🔭 **Motivation**
 
 <p align="center">
   <a href="https://raw.githubusercontent.com/mozhu1/Q-Compass/c16053fbdf3293bbcc66a3427e6cd278c88552e6/motivation.png">
@@ -36,7 +36,7 @@
 
 **(b) Reasoning-supervision deficit.** A correct score can reward faulty reasoning, while an incorrect score can penalize sound reasoning.
 
-## Overview
+## 🧭 **Overview**
 
 Q-Compass improves reasoning-based image quality assessment by using quality labels as a training-time self-teacher to steer quality optimization and orient reasoning learning.
 
@@ -46,7 +46,7 @@ Q-Compass improves reasoning-based image quality assessment by using quality lab
   </a>
 </p>
 
-## Method
+## 🧠 **Method**
 
 <p align="center">
   <a href="https://raw.githubusercontent.com/mozhu1/Q-Compass/145a7191789db7809dedd432307fd3666765f901/ldte_lcrd.png">
@@ -57,7 +57,7 @@ Q-Compass improves reasoning-based image quality assessment by using quality lab
 - **LDTE** explores policy-compatible trajectories near quality labels and inserts them into weak rollout groups to guide score optimization.
 - **LCRD** distills label-conditioned reasoning into the original policy and aligns final scores with quality labels.
 
-## Results
+## 📊 **Results**
 
 <p align="center">
   <a href="https://github.com/mozhu1/Q-Compass/blob/46e264acf1ab4fb6dcd39d9e0aa1837ad56bc700/assets/figures/koniq_single_inference.pdf">
@@ -65,7 +65,7 @@ Q-Compass improves reasoning-based image quality assessment by using quality lab
   </a>
 </p>
 
-## Code
+## 💻 **Code**
 
 We are preparing the code for public release. It will be available before January 1, 2027.
 
