@@ -21,10 +21,12 @@
   <a href="#-method">Method</a> &bull;
   <a href="#-results">Results</a> &bull;
   <a href="#-code">Code</a> &bull;
+  <a href="#training">Training</a> &bull;
+  <a href="#evaluation">Evaluation</a> &bull;
   <a href="#-citation">Citation</a>
 </p>
 
-**Accepted to AAAI 2027 (AAAI-27).** Official project page for Q-Compass.
+**Accepted to AAAI 2027 (AAAI-27).** Official implementation of Q-Compass.
 
 ## 🔭 **Motivation**
 
@@ -87,9 +89,45 @@ for result in infer("photos/"):
 
 The first call downloads [Qwen3-VL-8B-Instruct](https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct) and the [Q-Compass adapter](https://huggingface.co/mozhu12343/Q-Compass). Scores range from 0 to 5. Higher is better.
 
+### Environment
+
+For training and evaluation, use Linux with CUDA 12.8 and `nvcc`.
+
+```bash
+git clone https://github.com/mozhu1/Q-Compass.git
+cd Q-Compass
+conda create -n q-compass python=3.10 -y
+conda activate q-compass
+python -m pip install --upgrade pip
+python -m pip install torch==2.8.0 torchvision==0.23.0 torchaudio==2.8.0 \
+  --index-url https://download.pytorch.org/whl/cu128
+python -m pip install -r requirements.txt
+python -m pip install packaging ninja
+python -m pip install flash-attn==2.8.3 --no-build-isolation
+python -m pip install -e . --no-deps
+```
+
 ### Training
 
-Training code will be available before January 1, 2027.
+Download the KonIQ-10k images and set `KONIQ_PARENT` to the directory containing the JPEG files. Run from the repository root on four GPUs.
+
+```bash
+export KONIQ_PARENT=/path/to/koniq/1024x768
+CUDA_VISIBLE_DEVICES=0,1,2,3 bash examples/train_koniq_4gpu.sh
+```
+
+### Evaluation
+
+Use the same `KONIQ_PARENT` and replace `xxx` with your checkpoint step. The script waits for more than 20 GiB of free GPU memory by default.
+
+```bash
+CUDA_VISIBLE_DEVICES=0 python infer_iqa.py \
+  Qwen/Qwen3-VL-8B-Instruct \
+  checkpoints/Q-Compass/koniq-qwen3-vl-8b/global_step_xxx/actor/lora_adapter \
+  KONIQ/test.jsonl
+```
+
+Predictions and PLCC, SRCC, MAE and RMSE summaries are saved to `outputs/csv/`.
 
 Q-Compass builds on [EasyR1](https://github.com/hiyouga/EasyR1) and [veRL](https://github.com/volcengine/verl). See [LICENSE](LICENSE).
 
