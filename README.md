@@ -87,7 +87,7 @@ for result in infer("photos/"):
     print(result["image_path"], result["score"])
 ```
 
-The first call downloads [Qwen3-VL-8B-Instruct](https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct) and the [Q-Compass adapter](https://huggingface.co/mozhu12343/Q-Compass). Scores range from 0 to 5. Higher is better.
+The first call downloads [Qwen3-VL-8B-Instruct](https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct) and the [Q-Compass model checkpoint](https://huggingface.co/mozhu12343/Q-Compass). Scores range from 0 to 5. Higher is better.
 
 ### Environment
 
