@@ -1,5 +1,5 @@
 <h1 align="center">
-  <img src="https://raw.githubusercontent.com/mozhu1/Q-Compass/46e264acf1ab4fb6dcd39d9e0aa1837ad56bc700/assets/branding/q-compass-logo-v4.png" alt="Q-Compass logo: sinan-inspired exploration and teacher-student calibration" width="32" height="32" align="absmiddle">
+  <a href="https://raw.githubusercontent.com/mozhu1/Q-Compass/145a7191789db7809dedd432307fd3666765f901/q-compass-map.png"><img src="https://raw.githubusercontent.com/mozhu1/Q-Compass/145a7191789db7809dedd432307fd3666765f901/q-compass-map.png" alt="Q-Compass logo with a compass and a sailboat following a route to a treasure island" width="32" height="32" align="absmiddle"></a>
   Q-Compass
 </h1>
 
@@ -41,16 +41,16 @@
 Q-Compass improves reasoning-based image quality assessment by using quality labels as a training-time self-teacher to steer quality optimization and orient reasoning learning.
 
 <p align="center">
-  <a href="https://raw.githubusercontent.com/mozhu1/Q-Compass/46e264acf1ab4fb6dcd39d9e0aa1837ad56bc700/assets/figures/framework.png">
-    <img src="https://raw.githubusercontent.com/mozhu1/Q-Compass/46e264acf1ab4fb6dcd39d9e0aa1837ad56bc700/assets/figures/framework.png" width="100%" alt="Overall framework of Q-Compass">
+  <a href="https://raw.githubusercontent.com/mozhu1/Q-Compass/145a7191789db7809dedd432307fd3666765f901/framework.png">
+    <img src="https://raw.githubusercontent.com/mozhu1/Q-Compass/145a7191789db7809dedd432307fd3666765f901/framework.png" width="100%" alt="Overall framework of Q-Compass">
   </a>
 </p>
 
 ## Method
 
 <p align="center">
-  <a href="https://raw.githubusercontent.com/mozhu1/Q-Compass/46e264acf1ab4fb6dcd39d9e0aa1837ad56bc700/assets/figures/ldte_lcrd.png">
-    <img src="https://raw.githubusercontent.com/mozhu1/Q-Compass/46e264acf1ab4fb6dcd39d9e0aa1837ad56bc700/assets/figures/ldte_lcrd.png" width="100%" alt="LDTE on the left and LCRD on the right">
+  <a href="https://raw.githubusercontent.com/mozhu1/Q-Compass/145a7191789db7809dedd432307fd3666765f901/ldte_lcrd.png">
+    <img src="https://raw.githubusercontent.com/mozhu1/Q-Compass/145a7191789db7809dedd432307fd3666765f901/ldte_lcrd.png" width="100%" alt="LDTE on the left and LCRD on the right">
   </a>
 </p>
 
@@ -61,7 +61,7 @@ Q-Compass improves reasoning-based image quality assessment by using quality lab
 
 <p align="center">
   <a href="https://github.com/mozhu1/Q-Compass/blob/46e264acf1ab4fb6dcd39d9e0aa1837ad56bc700/assets/figures/koniq_single_inference.pdf">
-    <img src="https://raw.githubusercontent.com/mozhu1/Q-Compass/46e264acf1ab4fb6dcd39d9e0aa1837ad56bc700/assets/figures/koniq_single_inference.png" width="100%" alt="Single-inference comparison of Q-Insight and Q-Compass on KonIQ">
+    <img src="https://raw.githubusercontent.com/mozhu1/Q-Compass/145a7191789db7809dedd432307fd3666765f901/koniq_single_inference.png" width="100%" alt="Single-inference comparison of Q-Insight and Q-Compass on KonIQ">
   </a>
 </p>
 
