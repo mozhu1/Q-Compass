@@ -20,6 +20,7 @@
   <a href="#-overview">Overview</a> &bull;
   <a href="#-method">Method</a> &bull;
   <a href="#-results">Results</a> &bull;
+  <a href="#-checkpoint">Checkpoint</a> &bull;
   <a href="#-code">Code</a> &bull;
   <a href="#training">Training</a> &bull;
   <a href="#evaluation">Evaluation</a> &bull;
@@ -69,6 +70,10 @@ Q-Compass improves reasoning-based image quality assessment by using quality lab
   </a>
 </p>
 
+## 📦 **Checkpoint**
+
+The first call to `infer()` automatically downloads the [Q-Compass model checkpoint](https://huggingface.co/mozhu12343/Q-Compass) and its base model, [Qwen3-VL-8B-Instruct](https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct). Allow an additional 17.5 GB of disk space for the merged model.
+
 ## 💻 **Code**
 
 ### Inference
@@ -92,7 +97,7 @@ for result in infer("photos/"):
     print(result["image_path"], result["score"])
 ```
 
-The first call downloads [Qwen3-VL-8B-Instruct](https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct) and the [Q-Compass model checkpoint](https://huggingface.co/mozhu12343/Q-Compass). Allow an additional 17.5 GB of disk space for the merged model. Scores range from 0 to 5. Higher is better.
+Scores range from 0 to 5. Higher is better.
 
 ### Training environment
 
