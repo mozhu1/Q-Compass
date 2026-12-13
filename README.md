@@ -73,9 +73,14 @@ Q-Compass improves reasoning-based image quality assessment by using quality lab
 
 ### Inference
 
+For the reference GPU setup, use a separate Linux environment with Python 3.10 and CUDA.
+
 ```bash
-python -m pip install https://huggingface.co/mozhu12343/Q-Compass/resolve/main/q_compass-0.1.0-py3-none-any.whl
+python -m pip install vllm==0.15.1 \
+  https://huggingface.co/mozhu12343/Q-Compass/resolve/main/q_compass-0.2.0-py3-none-any.whl
 ```
+
+Without vLLM 0.15.1, the package uses Transformers with the same merged BF16 weights. Set `INFER_BACKEND=vllm` to require the reference backend.
 
 ```python
 from q_compass import infer
@@ -87,9 +92,9 @@ for result in infer("photos/"):
     print(result["image_path"], result["score"])
 ```
 
-The first call downloads [Qwen3-VL-8B-Instruct](https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct) and the [Q-Compass model checkpoint](https://huggingface.co/mozhu12343/Q-Compass). Scores range from 0 to 5. Higher is better.
+The first call downloads [Qwen3-VL-8B-Instruct](https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct) and the [Q-Compass model checkpoint](https://huggingface.co/mozhu12343/Q-Compass). Allow an additional 17.5 GB of disk space for the merged model. Scores range from 0 to 5. Higher is better.
 
-### Environment
+### Training environment
 
 For training and evaluation, use Linux with CUDA 12.8 and `nvcc`.
 
