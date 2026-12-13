@@ -2,12 +2,12 @@
 <title>Q-Compass — Sinan pointing to the ground-truth score (GT)</title>
 <defs>
 <linearGradient id="ruby" x1="0%" y1="0%" x2="25%" y2="100%">
-<stop offset="0" stop-color="#ed492b"/>
-<stop offset="0.5" stop-color="#cb2418"/>
-<stop offset="1" stop-color="#9f130d"/>
+<stop offset="0" stop-color="#cf4834"/>
+<stop offset="0.5" stop-color="#ad281f"/>
+<stop offset="1" stop-color="#791912"/>
 </linearGradient>
 </defs>
-<g transform="translate(1 17)">
+<g transform="translate(5 17)">
 <defs>
 <linearGradient id="gold" x1="0%" y1="0%" x2="80%" y2="100%">
 <stop offset="0" stop-color="#ffefb8"/>
@@ -50,15 +50,19 @@
 <circle cx="92" cy="59" r="6.7" fill="#123d37"/>
 <circle cx="92" cy="59" r="5.6" fill="url(#gold)"/>
 <circle cx="92" cy="59" r="3.1" fill="#087062"/>
-<path d="M26 47C25 68 40 80 56 77Q70 75 74 60Q87 53 96 30L87 25Q74 46 61 40Z" fill="url(#gold)" stroke="#372a17" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M26 47C25 68 40 80 56 77Q70 75 74 60Q90 49 98 26L87 25Q74 46 61 40Z" fill="url(#gold)" stroke="#372a17" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M28 50C38 60 62 59 71 47C83 44 89 32 94 24L99 26C88 51 70 62 50 61Q32 59 28 50Z" fill="#ad6b25"/>
-<path d="M24 45C22 34 35 26 49 26C59 26 67 32 73 34Q81 33 85 25L80 21L97 16L98 34L94 31Q87 48 73 48C62 65 28 62 24 45Z" fill="url(#gold)" stroke="#523319" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M24 45C22 34 35 26 49 26C59 26 67 32 73 34Q83 33 88 18L100 25Q87 48 73 48C62 65 28 62 24 45Z" fill="url(#gold)" stroke="#523319" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
 <ellipse cx="48" cy="42" rx="18.5" ry="11.5" fill="#945323"/>
 <path d="M30 44Q42 33 64 43C63 35 56 32 48 32Q30 32 30 44Z" fill="#482b1a"/>
 <path d="M30 38Q41 26 59 32" fill="none" stroke="#fff6c5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<circle cx="121.5" cy="22.5" r="22" fill="#7a321d"/>
-<circle cx="121.5" cy="22.5" r="20.6" fill="url(#gold)"/>
-<circle cx="121.5" cy="22.5" r="18.8" fill="url(#ruby)"/>
-<path d="M120.2 15.9L117.4 19.1Q116.2 17.5 113.9 17.5C108.8 17.5 108.5 27.6 113.9 27.6Q115.5 27.6 116.4 26.9V24.7H113.1V21.2H120.7V29.1Q117.9 31.8 113.5 31.8C102.2 31.8 102.2 13.2 113.6 13.2Q117.9 13.2 120.2 15.9Z M122 13.5H136.4V17.7H131.5V31.5H126.9V17.7H122Z" fill="#fffdf1"/>
+<g transform="translate(117 20.25)">
+<circle cx="0" cy="0" r="20" fill="#662619"/>
+<circle cx="0" cy="0" r="18.95" fill="url(#gold)"/>
+<circle cx="0" cy="0" r="17.7" fill="url(#ruby)"/>
+<g transform="scale(.91 1.07)">
+<path d="M-1.8 -6.9L-1.55 -2.4H-2.8C-3.55 -5.25 -4.85 -6.45 -7.1 -6.45C-10.3 -6.45 -11.9 -3.9 -11.9 .22C-11.9 4.6 -10.0 6.6 -7.3 6.6Q-5.75 6.6 -5 5.95V2.84Q-5 1.5 -7.35 1.5V.23H.35V1.5Q-1.55 1.5 -1.55 2.84V6.4Q-4.3 8.05 -7.75 8.05C-12.7 8.05 -15.5 4.72 -15.5 .3C-15.5 -4.68 -11.9 -8 -7 -8Q-4.7 -8 -1.8 -6.9Z M1 -8Q2 -7.55 3.22 -7.55H12.85Q14 -7.55 14.85 -8L15.2 -3.05H13.95Q13.18 -6.05 11.2 -6.05H9.72V4.87Q9.72 6.33 12.15 6.33V7.62H3.7V6.33Q6.12 6.33 6.12 4.87V-6.05H4.62Q2.64 -6.05 1.9 -3.05H.65Z" fill="#ffedb6"/>
+</g>
+</g>
 </svg>
