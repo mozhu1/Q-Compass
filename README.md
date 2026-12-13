@@ -19,7 +19,8 @@
   <a href="#-overview">Overview</a> &bull;
   <a href="#-method">Method</a> &bull;
   <a href="#-results">Results</a> &bull;
-  <a href="#-code">Code</a>
+  <a href="#-code">Code</a> &bull;
+  <a href="#-citation">Citation</a>
 </p>
 
 **Accepted to AAAI 2027 (AAAI-27).** Official project page for Q-Compass.
@@ -70,3 +71,16 @@ Q-Compass improves reasoning-based image quality assessment by using quality lab
 We are preparing the code for public release. It will be available before January 1, 2027.
 
 Q-Compass builds on [EasyR1](https://github.com/hiyouga/EasyR1) and [veRL](https://github.com/volcengine/verl). See [LICENSE](LICENSE).
+
+## ⭐ **Citation**
+
+If you use Q-Compass in your research, please cite our AAAI-27 paper.
+
+```bibtex
+@inproceedings{li2027qcompass,
+  title     = {{Q-Compass}: Quality-Anchored Self-Distilled Policy Optimization for Image Quality Assessment},
+  author    = {Li, Qiang and Zhang, Xinjie and Chen, Zhuo and Niu, Axi and Dong, Wei and Wu, Peng and Yan, Qingsen},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year      = {2027}
+}
+```
