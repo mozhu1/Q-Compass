@@ -1,5 +1,5 @@
 <h1 align="center">
-  <a href="https://raw.githubusercontent.com/mozhu1/Q-Compass/145a7191789db7809dedd432307fd3666765f901/q-compass-map.png"><img src="https://raw.githubusercontent.com/mozhu1/Q-Compass/145a7191789db7809dedd432307fd3666765f901/q-compass-map.png" alt="Q-Compass logo with a compass and a sailboat following a route to a treasure island" width="32" height="32" align="absmiddle"></a>
+  <a href="https://raw.githubusercontent.com/mozhu1/Q-Compass/main/q-compass.svg"><img src="q-compass.svg" alt="Q-Compass sinan pointing to the ground-truth score (GT)" width="32" height="32" align="absmiddle"></a>
   Q-Compass
 </h1>
 

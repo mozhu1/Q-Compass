@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 144 144" fill="none">
+<title>Q-Compass — Sinan pointing to the ground-truth score (GT)</title>
+<defs>
+<linearGradient id="ruby" x1="0%" y1="0%" x2="25%" y2="100%">
+<stop offset="0" stop-color="#ed492b"/>
+<stop offset="0.5" stop-color="#cb2418"/>
+<stop offset="1" stop-color="#9f130d"/>
+</linearGradient>
+</defs>
+<g transform="translate(1 17)">
+<defs>
+<linearGradient id="gold" x1="0%" y1="0%" x2="80%" y2="100%">
+<stop offset="0" stop-color="#ffefb8"/>
+<stop offset="0.33" stop-color="#edb659"/>
+<stop offset="0.67" stop-color="#fff3bb"/>
+<stop offset="1" stop-color="#cc8431"/>
+</linearGradient>
+</defs>
+<defs>
+<linearGradient id="jade" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0" stop-color="#239987"/>
+<stop offset="0.5" stop-color="#08645d"/>
+<stop offset="1" stop-color="#073939"/>
+</linearGradient>
+</defs>
+<defs>
+<linearGradient id="base" x1="0%" y1="0%" x2="100%" y2="0%">
+<stop offset="0" stop-color="#193732"/>
+<stop offset="0.5" stop-color="#081d21"/>
+<stop offset="1" stop-color="#336358"/>
+</linearGradient>
+</defs>
+<path d="M3 68L3 77Q3 81 9 84L64 115Q70 118 76 114L122 78Q125 76 125 72L125 64Z" fill="url(#base)" stroke="#102e2c" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M7 64L50 31Q56 27 62 30L121 60Q129 64 121 70L76 105Q71 109 65 106L7 74Q0 70 7 64Z" fill="url(#jade)" stroke="#102e2c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M6 72L66 105Q71 108 76 104L122 68" fill="none" stroke="#ebc67b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="64" cy="68" rx="42" ry="25" fill="#0a4742" stroke="#ebc67b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="64" cy="68" rx="35" ry="20" fill="#0f6358"/>
+<path d="M10 69L21 65L21 73ZM119 65L108 61V69ZM70 102L64 96H76Z" fill="url(#gold)"/>
+<ellipse cx="52" cy="76" rx="21" ry="6" fill="#0b3732"/>
+<path d="M49 61L61 84M49 61L78 81M49 61L89.5 73M49 61L92 59" fill="none" stroke="#329982" stroke-width="3.25" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="61" cy="84" r="5.5" fill="#10433d"/>
+<circle cx="61" cy="84" r="4.3" fill="#59b4a2"/>
+<circle cx="59.8" cy="82.3" r="1.25" fill="#c8ffe1"/>
+<circle cx="78" cy="81" r="5.5" fill="#10433d"/>
+<circle cx="78" cy="81" r="4.3" fill="#59b4a2"/>
+<circle cx="76.8" cy="79.3" r="1.25" fill="#c8ffe1"/>
+<circle cx="89.5" cy="73" r="5.5" fill="#10433d"/>
+<circle cx="89.5" cy="73" r="4.3" fill="#59b4a2"/>
+<circle cx="88.3" cy="71.3" r="1.25" fill="#c8ffe1"/>
+<circle cx="92" cy="59" r="6.7" fill="#123d37"/>
+<circle cx="92" cy="59" r="5.6" fill="url(#gold)"/>
+<circle cx="92" cy="59" r="3.1" fill="#087062"/>
+<path d="M26 47C25 68 40 80 56 77Q70 75 74 60Q87 53 96 30L87 25Q74 46 61 40Z" fill="url(#gold)" stroke="#372a17" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M28 50C38 60 62 59 71 47C83 44 89 32 94 24L99 26C88 51 70 62 50 61Q32 59 28 50Z" fill="#ad6b25"/>
+<path d="M24 45C22 34 35 26 49 26C59 26 67 32 73 34Q81 33 85 25L80 21L97 16L98 34L94 31Q87 48 73 48C62 65 28 62 24 45Z" fill="url(#gold)" stroke="#523319" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="48" cy="42" rx="18.5" ry="11.5" fill="#945323"/>
+<path d="M30 44Q42 33 64 43C63 35 56 32 48 32Q30 32 30 44Z" fill="#482b1a"/>
+<path d="M30 38Q41 26 59 32" fill="none" stroke="#fff6c5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<circle cx="121.5" cy="22.5" r="22" fill="#7a321d"/>
+<circle cx="121.5" cy="22.5" r="20.6" fill="url(#gold)"/>
+<circle cx="121.5" cy="22.5" r="18.8" fill="url(#ruby)"/>
+<path d="M120.2 15.9L117.4 19.1Q116.2 17.5 113.9 17.5C108.8 17.5 108.5 27.6 113.9 27.6Q115.5 27.6 116.4 26.9V24.7H113.1V21.2H120.7V29.1Q117.9 31.8 113.5 31.8C102.2 31.8 102.2 13.2 113.6 13.2Q117.9 13.2 120.2 15.9Z M122 13.5H136.4V17.7H131.5V31.5H126.9V17.7H122Z" fill="#fffdf1"/>
+</svg>
