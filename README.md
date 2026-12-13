@@ -9,11 +9,13 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/AAAI--27-Accepted-2563eb" alt="Accepted to AAAI-27">
+  <a href="https://arxiv.org/abs/2612.14195"><img src="https://img.shields.io/badge/arXiv-2612.14195-b31b1b.svg" alt="arXiv: 2612.14195"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-green.svg" alt="Apache 2.0 License"></a>
   <img src="https://img.shields.io/badge/Python-3.10-3776AB?logo=python&logoColor=white" alt="Python 3.10">
 </p>
 
 <p align="center">
+  <a href="#motivation">Motivation</a> &bull;
   <a href="#overview">Overview</a> &bull;
   <a href="#method">Method</a> &bull;
   <a href="#results">Results</a> &bull;
@@ -21,6 +23,18 @@
 </p>
 
 **Accepted to AAAI 2027 (AAAI-27).** Official project page for Q-Compass.
+
+## Motivation
+
+<p align="center">
+  <a href="https://raw.githubusercontent.com/mozhu1/Q-Compass/c16053fbdf3293bbcc66a3427e6cd278c88552e6/motivation.png">
+    <img src="https://raw.githubusercontent.com/mozhu1/Q-Compass/c16053fbdf3293bbcc66a3427e6cd278c88552e6/motivation.png" width="100%" alt="Two limitations of GRPO for image quality assessment. Left, the best sampled score can still miss the human rating. Right, a score-based reward can favor faulty reasoning.">
+  </a>
+</p>
+
+**(a) Optimization-target bias.** GRPO can favor the best prediction in a group even when every prediction is far from the human rating.
+
+**(b) Reasoning-supervision deficit.** A correct score can reward faulty reasoning, while an incorrect score can penalize sound reasoning.
 
 ## Overview
 
